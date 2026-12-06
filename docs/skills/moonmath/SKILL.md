@@ -10,6 +10,8 @@ description: Vectors, matrices, quaternions, rays and colours for MoonBit, colum
 ```moonbit
 import {
   "moonbitstack/moonmath",
+  "moonbitstack/moonmath/f64",
+  "moonbitstack/moonmath/geom",
   "moonbitstack/moonmath/special",
 }
 ```
@@ -45,6 +47,20 @@ let confluent = @special.hyper1f1(1.0, 2.0, 0.5)
 let ops = @generic.bigfloat_ops(50)
 let half = (ops.from_decimal)("0.5")
 let wide = @generic.gamma(half, ops)
+```
+
+## 2D computational geometry
+
+```moonbit
+let pts = [
+  @f64.Vec2::new(0.0, 0.0),
+  @f64.Vec2::new(2.0, 0.0),
+  @f64.Vec2::new(1.0, 1.5),
+  @f64.Vec2::new(1.0, 0.4),
+]
+let hull = @geom.convex_hull(pts)
+let tri = @geom.delaunay(pts)
+let vor = @geom.voronoi(pts)
 ```
 
 ## The rules that catch people out

@@ -857,6 +857,30 @@ let half = (ops.from_decimal)("0.5")
 let value = @generic.gamma(half, ops)</code></pre>
           </div>
 
+          <h3>Computational geometry in <code>moonmath/geom</code></h3>
+          <p>
+            <code>moonmath/geom</code> provides 2D double-precision predicates
+            (<code>orient</code>, <code>incircle</code>,
+            <code>segments_intersect</code>), convex hulls
+            (<code>convex_hull</code>, <code>convex_hull_graham</code>),
+            rotating calipers (<code>diameter_calipers</code>,
+            <code>width_calipers</code>, <code>min_bounding_rect</code>),
+            <code>half_plane_intersection</code>, <code>closest_pair</code>,
+            <code>delaunay</code>, and clipped <code>voronoi</code> diagrams.
+          </p>
+          <div class="code">
+            <div class="head"><span>moonbit</span></div>
+            <pre><code>let pts = [
+  @f64.Vec2::new(0.0, 0.0),
+  @f64.Vec2::new(2.0, 0.0),
+  @f64.Vec2::new(1.0, 1.5),
+  @f64.Vec2::new(1.0, 0.4),
+]
+let hull = @geom.convex_hull(pts)
+let tri = @geom.delaunay(pts)
+let vor = @geom.voronoi(pts)</code></pre>
+          </div>
+
           <p>
             Which method answers is decided by the argument, not by taste. The
             Bessel functions are a power series up to <code>x = 1</code>, an
