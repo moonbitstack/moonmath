@@ -54,10 +54,7 @@ test "the operators are visible from outside" {
 
 ///|
 test "the geometry answers from outside" {
-  let box = @moonmath.Aabb3::new(
-    @moonmath.Vec3::splat(-1.0),
-    @moonmath.Vec3::one(),
-  )
+  let box = @moonmath.Aabb3::new(@moonmath.Vec3::splat(-1.0), @moonmath.Vec3::one())
   let ray = @moonmath.Ray3::new(
     @moonmath.Vec3::new(0.0, 0.0, 5.0),
     -@moonmath.Vec3::unit_z(),
@@ -83,9 +80,9 @@ test "a rigid motion, from outside" {
   )
   let matrix = bone.to_mat4()
   assert_true(
-    bone
-    .transform_point(@moonmath.Vec3::unit_x())
-    .approx(matrix.transform_point(@moonmath.Vec3::unit_x())),
+    bone.transform_point(@moonmath.Vec3::unit_x()).approx(
+      matrix.transform_point(@moonmath.Vec3::unit_x()),
+    ),
   )
   assert_eq(bone.to_array().length(), 8)
   // The operator a skinning loop needs, and the sum it is made of.
@@ -95,8 +92,8 @@ test "a rigid motion, from outside" {
   let (u, v) = @moonmath.Vec3::unit_z().any_orthonormal_pair()
   assert_true(u.cross(v).approx(@moonmath.Vec3::unit_z()))
   assert_true(
-    @moonmath.Vec3::unit_x()
-    .rotate_z(@moonmath.half_pi)
-    .approx(@moonmath.Vec3::unit_y()),
+    @moonmath.Vec3::unit_x().rotate_z(@moonmath.half_pi).approx(
+      @moonmath.Vec3::unit_y(),
+    ),
   )
 }

@@ -21,11 +21,10 @@
 ///
 /// Fixed at sixteen bits, this type has no double-precision counterpart; it
 /// lives only in the single-precision package.
-#derive(Eq)
 pub struct Half {
   /// The sixteen bits, sign, exponent and fraction, in that order.
   bits : UInt16
-}
+} derive(Eq)
 
 ///|
 pub extend Half with Eq::{equal, not_equal}
@@ -97,7 +96,8 @@ pub fn Half::from_float(value : Float) -> Half {
   let mut half_mantissa : Int32 = numerator >> shift
   let remainder : Int32 = numerator & ((one << shift) - one)
   let halfway : Int32 = one << (shift - one)
-  if remainder > halfway || (remainder == halfway && (half_mantissa & one) != 0) {
+  if remainder > halfway ||
+    (remainder == halfway && (half_mantissa & one) != 0) {
     half_mantissa = half_mantissa + one
   }
   if half_mantissa >= 0x400 {
@@ -270,5 +270,5 @@ pub extend Half with Debug::{to_repr}
 ///|
 /// The half from the sixteen bits as an integer, for the constants above.
 fn make(bits : Int32) -> Half {
-  { bits: bits.to_uint16(), }
+  { bits: bits.to_uint16() }
 }

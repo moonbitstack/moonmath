@@ -8,8 +8,8 @@
 /// A matrix with something in every position, chosen so that it is not singular.
 fn sample_mat4() -> Mat4 {
   Mat4::from_array([
-    1.5, 0.2, -0.3, 0.1, -0.4, 2.0, 0.6, -0.2, 0.7, -0.5, 1.8, 0.3, 2.0, -1.0, 0.5,
-    1.0,
+    1.5, 0.2, -0.3, 0.1, -0.4, 2.0, 0.6, -0.2, 0.7, -0.5, 1.8, 0.3, 2.0, -1.0,
+    0.5, 1.0,
   ])
 }
 
@@ -56,7 +56,9 @@ test "a matrix is its columns, and its rows are the other reading" {
 
 ///|
 test "the array form is the buffer layout" {
-  let values : FixedArray[Float] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+  let values : FixedArray[Float] = [
+    1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0,
+  ]
   let m = Mat3::from_array(values)
   assert_eq(m.to_array(), values)
   // Column-major: the first three values are the first column, not the first
@@ -79,9 +81,7 @@ test "transposing twice is doing nothing" {
   // A rotation transposes into its own inverse, which is what makes undoing one
   // cheap.
   let rotation = Mat3::from_axis_angle(Vec3::new(1.0, 2.0, 3.0), 0.9)
-  assert_true(
-    rotation.transpose().approx(rotation.inverse().unwrap(), eps=1.0e-5),
-  )
+  assert_true(rotation.transpose().approx(rotation.inverse().unwrap(), eps=1.0e-5))
 }
 
 ///|
@@ -193,7 +193,8 @@ test "a matrix with no scale has no decomposition, and one that is not a trs has
   // A shear is a rotation's columns leaning towards each other, and there is no
   // scale and rotation that reproduces it.
   let sheared = Mat4::from_array([
-    1.0, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+    1.0, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0,
+    1.0,
   ])
   assert_eq(sheared.to_trs(), None)
   // A pure translation is the easy case.
@@ -336,12 +337,7 @@ test "a frustum and a perspective projection agree when the frustum is centred" 
   let half_height = @math.tanf(fov * 0.5) * near
   let half_width = half_height * 1.5
   let from_frustum = Mat4::frustum(
-    -half_width,
-    half_width,
-    -half_height,
-    half_height,
-    near,
-    far,
+    -half_width, half_width, -half_height, half_height, near, far,
   )
   let from_angle = Mat4::perspective(fov, 1.5, near, far)
   assert_true(from_frustum.approx(from_angle, eps=1.0e-5))
@@ -349,39 +345,26 @@ test "a frustum and a perspective projection agree when the frustum is centred" 
 
 ///|
 test "a degenerate projection is the identity rather than a matrix of NaNs" {
-  assert_true(
-    Mat4::orthographic(1.0, 1.0, -1.0, 1.0, 0.5, 50.0).approx(Mat4::identity()),
-  )
-  assert_true(
-    Mat4::orthographic(-1.0, 1.0, 1.0, 1.0, 0.5, 50.0).approx(Mat4::identity()),
-  )
-  assert_true(
-    Mat4::orthographic(-1.0, 1.0, -1.0, 1.0, 5.0, 5.0).approx(Mat4::identity()),
-  )
-  assert_true(
-    Mat4::frustum(0.0, 0.0, -1.0, 1.0, 0.5, 50.0).approx(Mat4::identity()),
-  )
-  assert_true(
-    Mat4::frustum(-1.0, 1.0, -1.0, 1.0, 0.0, 50.0).approx(Mat4::identity()),
-  )
+  assert_true(Mat4::orthographic(1.0, 1.0, -1.0, 1.0, 0.5, 50.0).approx(Mat4::identity()))
+  assert_true(Mat4::orthographic(-1.0, 1.0, 1.0, 1.0, 0.5, 50.0).approx(Mat4::identity()))
+  assert_true(Mat4::orthographic(-1.0, 1.0, -1.0, 1.0, 5.0, 5.0).approx(Mat4::identity()))
+  assert_true(Mat4::frustum(0.0, 0.0, -1.0, 1.0, 0.5, 50.0).approx(Mat4::identity()))
+  assert_true(Mat4::frustum(-1.0, 1.0, -1.0, 1.0, 0.0, 50.0).approx(Mat4::identity()))
 }
 
 ///|
 test "a shear matrix keeps its inverse honest" {
   let shear = Mat4::from_array([
-    1.0, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+    1.0, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0,
+    1.0,
   ])
   let inverse = shear.inverse().unwrap()
   assert_true((shear * inverse).approx(Mat4::identity(), eps=1.0e-5))
   // The second column carries half of y into x; the inverse takes it back out.
   assert_true(
-    shear
-    .transform_point(Vec3::new(2.0, 1.0, 0.0))
-    .approx(Vec3::new(2.5, 1.0, 0.0)),
+    shear.transform_point(Vec3::new(2.0, 1.0, 0.0)).approx(Vec3::new(2.5, 1.0, 0.0)),
   )
   assert_true(
-    inverse
-    .transform_point(Vec3::new(2.5, 1.0, 0.0))
-    .approx(Vec3::new(2.0, 1.0, 0.0)),
+    inverse.transform_point(Vec3::new(2.5, 1.0, 0.0)).approx(Vec3::new(2.0, 1.0, 0.0)),
   )
 }

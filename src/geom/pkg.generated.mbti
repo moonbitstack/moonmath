@@ -1,0 +1,94 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonmath/geom"
+
+import {
+  "moonbitstack/moonmath/f64",
+}
+
+// Values
+pub fn clip_polygon(ArrayView[@f64.Vec2], ArrayView[@f64.Vec2]) -> Array[@f64.Vec2]
+
+pub fn closest_pair(ArrayView[@f64.Vec2]) -> (Double, @f64.Vec2, @f64.Vec2)?
+
+pub fn convex_hull(ArrayView[@f64.Vec2]) -> Array[@f64.Vec2]
+
+pub fn cross(@f64.Vec2, @f64.Vec2) -> Double
+
+pub fn delaunay(ArrayView[@f64.Vec2]) -> Delaunay
+
+pub fn diameter_calipers(ArrayView[@f64.Vec2]) -> (Double, @f64.Vec2, @f64.Vec2)?
+
+pub fn dist_sq(@f64.Vec2, @f64.Vec2) -> Double
+
+pub fn half_plane_intersection(ArrayView[HalfPlane]) -> Array[@f64.Vec2]
+
+pub fn incircle(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> Double
+
+pub fn min_bounding_rect(ArrayView[@f64.Vec2]) -> BoundingRect?
+
+pub fn min_enclosing_circle(ArrayView[@f64.Vec2]) -> Circle?
+
+pub fn orient(@f64.Vec2, @f64.Vec2, @f64.Vec2) -> Double
+
+pub fn point_in_convex(ArrayView[@f64.Vec2], @f64.Vec2) -> Bool
+
+pub fn point_in_polygon(ArrayView[@f64.Vec2], @f64.Vec2) -> Bool
+
+pub fn polygon_area(ArrayView[@f64.Vec2]) -> Double
+
+pub fn polygon_centroid(ArrayView[@f64.Vec2]) -> @f64.Vec2?
+
+pub fn polygon_signed_area(ArrayView[@f64.Vec2]) -> Double
+
+pub fn segment_intersection(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> @f64.Vec2?
+
+pub fn segments_intersect(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> Bool
+
+pub fn voronoi(ArrayView[@f64.Vec2], bounds? : (@f64.Vec2, @f64.Vec2)) -> VoronoiDiagram
+
+pub fn width_calipers(ArrayView[@f64.Vec2]) -> Double
+
+// Errors
+
+// Types and methods
+pub(all) struct BoundingRect {
+  corners : Array[@f64.Vec2]
+  area : Double
+}
+
+pub(all) struct Circle {
+  center : @f64.Vec2
+  radius : Double
+}
+
+pub(all) struct Delaunay {
+  points : Array[@f64.Vec2]
+  triangles : Array[Triangle]
+  edges : Array[(Int32, Int32)]
+}
+
+pub(all) struct HalfPlane {
+  origin : @f64.Vec2
+  dir : @f64.Vec2
+}
+pub fn HalfPlane::from_points(@f64.Vec2, @f64.Vec2) -> Self
+
+pub(all) struct Triangle {
+  a : Int32
+  b : Int32
+  c : Int32
+}
+
+pub(all) struct VoronoiCell {
+  site : Int32
+  vertices : Array[@f64.Vec2]
+}
+
+pub(all) struct VoronoiDiagram {
+  sites : Array[@f64.Vec2]
+  cells : Array[VoronoiCell]
+}
+
+// Type aliases
+
+// Traits

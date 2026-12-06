@@ -12,7 +12,11 @@
 ///|
 test "a camera, a click and a box, from outside" {
   let eye = @f64.Vec3::new(0.0, 1.0, 5.0)
-  let view = @f64.Mat4::look_at(eye, @f64.Vec3::zero(), @f64.Vec3::unit_y())
+  let view = @f64.Mat4::look_at(
+    eye,
+    @f64.Vec3::zero(),
+    @f64.Vec3::unit_y(),
+  )
   let projection = @f64.Mat4::perspective(
     @f64.to_radians(60.0),
     16.0 / 9.0,
@@ -42,19 +46,30 @@ test "the operators are visible from outside" {
   // declarations are for.
   assert_eq(a.to_string(), "Vec3(1, 2, 3)")
   let matrix = @f64.Mat4::from_translation(@f64.Vec3::unit_x())
-  assert_eq(matrix.transform_point(@f64.Vec3::zero()), @f64.Vec3::unit_x())
+  assert_eq(
+    matrix.transform_point(@f64.Vec3::zero()),
+    @f64.Vec3::unit_x(),
+  )
 }
 
 ///|
 test "the geometry answers from outside" {
   let box = @f64.Aabb3::new(@f64.Vec3::splat(-1.0), @f64.Vec3::one())
-  let ray = @f64.Ray3::new(@f64.Vec3::new(0.0, 0.0, 5.0), -@f64.Vec3::unit_z())
+  let ray = @f64.Ray3::new(
+    @f64.Vec3::new(0.0, 0.0, 5.0),
+    -@f64.Vec3::unit_z(),
+  )
   let hit = ray.intersect_aabb(box).unwrap()
   assert_true(@f64.approx(hit, 4.0))
   let sphere = @f64.Sphere::new(@f64.Vec3::zero(), 1.0)
   assert_true(box.contains_point(sphere.center))
-  let rotation = @f64.Quat::from_axis_angle(@f64.Vec3::unit_z(), @f64.half_pi)
-  assert_true(rotation.rotate(@f64.Vec3::unit_x()).approx(@f64.Vec3::unit_y()))
+  let rotation = @f64.Quat::from_axis_angle(
+    @f64.Vec3::unit_z(),
+    @f64.half_pi,
+  )
+  assert_true(
+    rotation.rotate(@f64.Vec3::unit_x()).approx(@f64.Vec3::unit_y()),
+  )
 }
 
 ///|
@@ -65,9 +80,9 @@ test "a rigid motion, from outside" {
   )
   let matrix = bone.to_mat4()
   assert_true(
-    bone
-    .transform_point(@f64.Vec3::unit_x())
-    .approx(matrix.transform_point(@f64.Vec3::unit_x())),
+    bone.transform_point(@f64.Vec3::unit_x()).approx(
+      matrix.transform_point(@f64.Vec3::unit_x()),
+    ),
   )
   assert_eq(bone.to_array().length(), 8)
   // The operator a skinning loop needs, and the sum it is made of.
@@ -77,6 +92,8 @@ test "a rigid motion, from outside" {
   let (u, v) = @f64.Vec3::unit_z().any_orthonormal_pair()
   assert_true(u.cross(v).approx(@f64.Vec3::unit_z()))
   assert_true(
-    @f64.Vec3::unit_x().rotate_z(@f64.half_pi).approx(@f64.Vec3::unit_y()),
+    @f64.Vec3::unit_x().rotate_z(@f64.half_pi).approx(
+      @f64.Vec3::unit_y(),
+    ),
   )
 }

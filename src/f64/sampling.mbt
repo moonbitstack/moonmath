@@ -57,11 +57,7 @@ pub fn Aabb3::random_point(
 ///
 /// `u1` and `u2` are independent uniform samples in `[0, 1)`, as for
 /// `Vec3::random_on_sphere`.
-pub fn Sphere::random_on_surface(
-  self : Sphere,
-  u1 : Double,
-  u2 : Double,
-) -> Vec3 {
+pub fn Sphere::random_on_surface(self : Sphere, u1 : Double, u2 : Double) -> Vec3 {
   self.center + Vec3::random_on_sphere(u1, u2).scale(self.radius)
 }
 

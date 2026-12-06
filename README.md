@@ -462,6 +462,10 @@ The three `1F1` tables whose parameters run past a million are the large-paramet
 
 `scripts/boost` keeps the three tables exactly as Boost ships them, under the Boost Software License, and `scripts/gen_boost.py` rebuilds `src/special/boost_big_wbtest.mbt` from them with no Boost checkout and no network. Two independent reference sets back all of it. `scripts/gen_special.py` reads `mpmath` at a hundred and thirty working digits and fills both the double and the arbitrary-precision tables. `scripts/gen_boost.py` takes the tables that ship with Boost.Math's own test suite — thirty-three of them, fourteen thousand rows, at `boost-1.92.0` — and `boost_check_wbtest.mbt` and `large_wbtest.mbt` replay them row for row. The tables are checked in, so a test run needs neither Python, `mpmath` nor a Boost checkout.
 
+## Computational geometry
+
+`moonbitstack/moonmath/geom` provides 2D double-precision computational geometry over `@f64.Vec2`: convex hull (`convex_hull`), rotating calipers (`diameter_calipers`, `width_calipers`, `min_bounding_rect`, `min_enclosing_circle`), half-plane intersection (`half_plane_intersection`), closest pair (`closest_pair`), Bowyer–Watson `delaunay` triangulation, and clipped `voronoi` diagrams.
+
 ## Examples
 
 Four runnable programs, each `moon run`-able on its own:

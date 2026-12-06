@@ -15,13 +15,12 @@
 ///
 /// The convention is the library's: right-handed, column-major, the rotation
 /// applied first and the translation second.
-#derive(Eq)
 pub(all) struct DualQuat {
   /// The rotation.
   real : Quat
   /// Half the translation, turned by the rotation: `0.5 * (t, 0) * real`.
   dual : Quat
-}
+} derive(Eq)
 
 ///|
 pub extend DualQuat with Eq::{equal, not_equal}
@@ -32,13 +31,13 @@ pub extend DualQuat with Eq::{equal, not_equal}
 /// A motion is a unit pair, and a weighted sum of motions is not; `normalize`
 /// is what makes one again.
 pub fn DualQuat::new(real : Quat, dual : Quat) -> DualQuat {
-  { real, dual, }
+  { real, dual }
 }
 
 ///|
 /// The motion that changes nothing.
 pub fn DualQuat::identity() -> DualQuat {
-  { real: Quat::identity(), dual: Quat::new(0.0, 0.0, 0.0, 0.0), }
+  { real: Quat::identity(), dual: Quat::new(0.0, 0.0, 0.0, 0.0) }
 }
 
 ///|
@@ -64,7 +63,7 @@ pub fn DualQuat::from_rotation_translation(
     translation.z * 0.5,
     0.0,
   )
-  { real: turn, dual: half * turn, }
+  { real: turn, dual: half * turn }
 }
 
 ///|
@@ -74,10 +73,7 @@ pub fn DualQuat::from_rotation_translation(
 /// along an axis, or reflects, has no answer here; the check is the round trip,
 /// which is also what catches a matrix whose rotation cannot be read out.
 pub fn DualQuat::from_mat4(m : Mat4) -> DualQuat? {
-  let candidate = DualQuat::from_rotation_translation(
-    Quat::from_mat4(m),
-    m.col(3).xyz(),
-  )
+  let candidate = DualQuat::from_rotation_translation(Quat::from_mat4(m), m.col(3).xyz())
   if candidate.to_mat4().approx(m) {
     Some(candidate)
   } else {
@@ -117,7 +113,7 @@ pub fn DualQuat::inverse(self : DualQuat) -> DualQuat? {
     None
   } else {
     let conjugate = self.rotation().conjugate()
-    Some({ real: conjugate, dual: -(conjugate * self.dual * conjugate), })
+    Some({ real: conjugate, dual: -(conjugate * self.dual * conjugate) })
   }
 }
 
@@ -134,10 +130,7 @@ pub fn DualQuat::normalize(self : DualQuat) -> DualQuat {
     DualQuat::identity()
   } else {
     let factor : Float = 1.0 / length
-    {
-      real: quat_scaled(self.real, factor),
-      dual: quat_scaled(self.dual, factor),
-    }
+    { real: quat_scaled(self.real, factor), dual: quat_scaled(self.dual, factor) }
   }
 }
 
@@ -147,10 +140,7 @@ pub fn DualQuat::normalize(self : DualQuat) -> DualQuat {
 /// This is the multiplication a weighted sum of motions is made of; the sum
 /// itself is not a motion until it is normalized.
 pub fn DualQuat::scale(self : DualQuat, factor : Float) -> DualQuat {
-  {
-    real: quat_scaled(self.real, factor),
-    dual: quat_scaled(self.dual, factor),
-  }
+  { real: quat_scaled(self.real, factor), dual: quat_scaled(self.dual, factor) }
 }
 
 ///|
@@ -172,11 +162,7 @@ pub fn DualQuat::dot(self : DualQuat, other : DualQuat) -> Float {
 /// the two, as `Vec3::lerp` does. A screw motion — turning about the axis the two
 /// share — is a different curve, and not the one a keyframe between two poses
 /// describes.
-pub fn DualQuat::slerp(
-  self : DualQuat,
-  other : DualQuat,
-  t : Float,
-) -> DualQuat {
+pub fn DualQuat::slerp(self : DualQuat, other : DualQuat, t : Float) -> DualQuat {
   DualQuat::from_rotation_translation(
     self.rotation().slerp(other.rotation(), t),
     self.translation().lerp(other.translation(), t),
@@ -236,12 +222,12 @@ pub fn DualQuat::approx(
 
 ///|
 fn quat_scaled(q : Quat, factor : Float) -> Quat {
-  { x: q.x * factor, y: q.y * factor, z: q.z * factor, w: q.w * factor, }
+  { x: q.x * factor, y: q.y * factor, z: q.z * factor, w: q.w * factor }
 }
 
 ///|
 fn quat_sum(a : Quat, b : Quat) -> Quat {
-  { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z, w: a.w + b.w, }
+  { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z, w: a.w + b.w }
 }
 
 ///|
@@ -249,13 +235,13 @@ fn quat_sum(a : Quat, b : Quat) -> Quat {
 /// `2 * dual * conjugate(rotation)`, taken as a vector.
 fn translation_of(dual : Quat, turn : Quat) -> Vec3 {
   let moved = dual * turn.conjugate()
-  { x: moved.x * 2.0, y: moved.y * 2.0, z: moved.z * 2.0, }
+  { x: moved.x * 2.0, y: moved.y * 2.0, z: moved.z * 2.0 }
 }
 
 ///|
 /// The product: `other` first, then `self` — the order a matrix product reads in,
 /// so that `a * b` moves a point the way `a.to_mat4() * b.to_mat4()` does.
-pub impl Mul for DualQuat with fn mul(self, other) {
+pub impl Mul for DualQuat with mul(self, other) {
   {
     real: self.real * other.real,
     dual: quat_sum(self.real * other.dual, self.dual * other.real),
@@ -268,34 +254,33 @@ pub extend DualQuat with Mul::{mul}
 ///|
 /// The sum of the two, half by half: the blend a weighted sum of skins is built
 /// from, and not a motion until it is normalized.
-pub impl Add for DualQuat with fn add(self, other) {
-  {
-    real: quat_sum(self.real, other.real),
-    dual: quat_sum(self.dual, other.dual),
-  }
+pub impl Add for DualQuat with add(self, other) {
+  { real: quat_sum(self.real, other.real), dual: quat_sum(self.dual, other.dual) }
 }
 
 ///|
 pub extend DualQuat with Add::{add}
 
 ///|
-pub impl Neg for DualQuat with fn neg(self) {
-  { real: -self.real, dual: -self.dual, }
+pub impl Neg for DualQuat with neg(self) {
+  { real: -self.real, dual: -self.dual }
 }
 
 ///|
 pub extend DualQuat with Neg::{neg}
 
 ///|
-pub impl Show for DualQuat with fn output(self, logger) {
-  logger.write_string("DualQuat(\{self.real}, \{self.dual})")
+pub impl Show for DualQuat with output(self, logger) {
+  logger.write_string(
+    "DualQuat(\{self.real}, \{self.dual})",
+  )
 }
 
 ///|
 pub extend DualQuat with Show::{output, to_string}
 
 ///|
-pub impl Debug for DualQuat with fn to_repr(self) {
+pub impl Debug for DualQuat with to_repr(self) {
   @debug.Repr::ctor("DualQuat", [
     (Some("real"), self.real.to_repr()),
     (Some("dual"), self.dual.to_repr()),

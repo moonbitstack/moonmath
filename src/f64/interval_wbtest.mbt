@@ -26,9 +26,7 @@ test "intervals meet, overlap or miss" {
   let first = Interval::new(0.0, 2.0)
   let second = Interval::new(1.0, 3.0)
   assert_true(first.intersects(second))
-  assert_true(
-    first.intersection(second).unwrap().approx(Interval::new(1.0, 2.0)),
-  )
+  assert_true(first.intersection(second).unwrap().approx(Interval::new(1.0, 2.0)))
   assert_true(first.union(second).approx(Interval::new(0.0, 3.0)))
   let apart = Interval::new(5.0, 6.0)
   assert_false(first.intersects(apart))

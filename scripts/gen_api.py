@@ -114,6 +114,7 @@ SPECIAL = [
         "special-generic",
         "Special functions, over an algebra",
     ),
+    ("moonmath/geom", "src/geom", "geom", "Computational geometry"),
 ]
 
 # Methods that a `derive` or an operator implementation writes.
@@ -660,6 +661,8 @@ def render_special():
         data = load(package, path)
         docs = data["docs"]
         entries = []
+        for name in sorted(data["types"]):
+            entries.append(render_type(data["name"], data["types"][name], docs, missing))
         for item in sorted(data["values"], key=lambda entry: entry["name"]):
             entries.append(render_value(data["name"], item, docs, missing))
         sections.append(

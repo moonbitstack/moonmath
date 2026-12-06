@@ -15,7 +15,7 @@
 
 ///|
 /// How many operations each timed closure runs.
-let batch : Int32 = 64
+let batch : Int = 64
 
 ///|
 test "bench Vec3::dot" (b : @bench.T) {
@@ -84,11 +84,7 @@ fn sample_matrix() -> @f64.Mat4 {
 ///|
 test "bench Mat4 multiplication" (b : @bench.T) {
   let a = sample_matrix()
-  let c = @f64.Mat4::look_at(
-    @f64.Vec3::new(4.0, 5.0, 6.0),
-    @f64.Vec3::zero(),
-    @f64.Vec3::unit_y(),
-  )
+  let c = @f64.Mat4::look_at(@f64.Vec3::new(4.0, 5.0, 6.0), @f64.Vec3::zero(), @f64.Vec3::unit_y())
   b.bench(fn() {
     let mut total : Double = 0.0
     for _ in 0..<batch {

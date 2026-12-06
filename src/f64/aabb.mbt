@@ -11,13 +11,12 @@
 /// comparisons.
 ///
 /// Values are immutable.
-#derive(Eq)
 pub(all) struct Aabb2 {
   /// The corner with the smallest coordinate on each axis.
   min : Vec2
   /// The corner with the largest coordinate on each axis.
   max : Vec2
-}
+} derive(Eq)
 
 ///|
 pub extend Aabb2 with Eq::{equal, not_equal}
@@ -25,16 +24,13 @@ pub extend Aabb2 with Eq::{equal, not_equal}
 ///|
 /// The box with the two given corners.
 pub fn Aabb2::new(min : Vec2, max : Vec2) -> Aabb2 {
-  { min, max, }
+  { min, max }
 }
 
 ///|
 /// The box with the given centre and half-extents.
-pub fn Aabb2::from_center_half_extents(
-  center : Vec2,
-  half_extents : Vec2,
-) -> Aabb2 {
-  { min: center - half_extents, max: center + half_extents, }
+pub fn Aabb2::from_center_half_extents(center : Vec2, half_extents : Vec2) -> Aabb2 {
+  { min: center - half_extents, max: center + half_extents }
 }
 
 ///|
@@ -49,7 +45,7 @@ pub fn Aabb2::from_points(points : FixedArray[Vec2]) -> Aabb2? {
     low = low.min(point)
     high = high.max(point)
   }
-  Some({ min: low, max: high, })
+  Some({ min: low, max: high })
 }
 
 ///|
@@ -59,7 +55,10 @@ pub fn Aabb2::from_points(points : FixedArray[Vec2]) -> Aabb2? {
 /// it gives that thing back unchanged.
 pub fn Aabb2::empty() -> Aabb2 {
   let infinity : Double = 1.7976931348623157e308
-  { min: { x: infinity, y: infinity, }, max: { x: -infinity, y: -infinity, }, }
+  {
+    min: { x: infinity, y: infinity },
+    max: { x: -infinity, y: -infinity },
+  }
 }
 
 ///|
@@ -130,21 +129,21 @@ pub fn Aabb2::intersection(self : Aabb2, other : Aabb2) -> Aabb2? {
   if low.x >= high.x || low.y >= high.y {
     None
   } else {
-    Some({ min: low, max: high, })
+    Some({ min: low, max: high })
   }
 }
 
 ///|
 /// The smallest box containing both.
 pub fn Aabb2::union(self : Aabb2, other : Aabb2) -> Aabb2 {
-  { min: self.min.min(other.min), max: self.max.max(other.max), }
+  { min: self.min.min(other.min), max: self.max.max(other.max) }
 }
 
 ///|
 /// The same box grown by `amount` in every direction.
 pub fn Aabb2::expand(self : Aabb2, amount : Double) -> Aabb2 {
-  let padding : Vec2 = { x: amount, y: amount, }
-  { min: self.min - padding, max: self.max + padding, }
+  let padding : Vec2 = { x: amount, y: amount }
+  { min: self.min - padding, max: self.max + padding }
 }
 
 ///|
@@ -152,16 +151,16 @@ pub fn Aabb2::expand(self : Aabb2, amount : Double) -> Aabb2 {
 pub fn Aabb2::corners(self : Aabb2) -> FixedArray[Vec2] {
   [
     self.min,
-    { x: self.max.x, y: self.min.y, },
+    { x: self.max.x, y: self.min.y },
     self.max,
-    { x: self.min.x, y: self.max.y, },
+    { x: self.min.x, y: self.max.y },
   ]
 }
 
 ///|
 /// The same points as a rectangle.
 pub fn Aabb2::to_rect(self : Aabb2) -> Rect {
-  { origin: self.min, size: self.size(), }
+  { origin: self.min, size: self.size() }
 }
 
 ///|
@@ -171,7 +170,7 @@ pub fn Aabb2::approx(self : Aabb2, other : Aabb2, eps? : Double) -> Bool {
 }
 
 ///|
-pub impl Show for Aabb2 with fn output(self, logger) {
+pub impl Show for Aabb2 with output(self, logger) {
   logger.write_string("Aabb2[\{self.min}, \{self.max}]")
 }
 
@@ -179,7 +178,7 @@ pub impl Show for Aabb2 with fn output(self, logger) {
 pub extend Aabb2 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Aabb2 with fn to_repr(self) {
+pub impl Debug for Aabb2 with to_repr(self) {
   @debug.Repr::ctor("Aabb2", [
     (Some("min"), self.min.to_repr()),
     (Some("max"), self.max.to_repr()),
@@ -197,13 +196,12 @@ pub extend Aabb2 with Debug::{to_repr}
 /// read the extremes of a plane's distance rather than to visit eight corners.
 ///
 /// Values are immutable.
-#derive(Eq)
 pub(all) struct Aabb3 {
   /// The corner with the smallest coordinate on each axis.
   min : Vec3
   /// The corner with the largest coordinate on each axis.
   max : Vec3
-}
+} derive(Eq)
 
 ///|
 pub extend Aabb3 with Eq::{equal, not_equal}
@@ -211,16 +209,13 @@ pub extend Aabb3 with Eq::{equal, not_equal}
 ///|
 /// The box with the two given corners.
 pub fn Aabb3::new(min : Vec3, max : Vec3) -> Aabb3 {
-  { min, max, }
+  { min, max }
 }
 
 ///|
 /// The box with the given centre and half-extents.
-pub fn Aabb3::from_center_half_extents(
-  center : Vec3,
-  half_extents : Vec3,
-) -> Aabb3 {
-  { min: center - half_extents, max: center + half_extents, }
+pub fn Aabb3::from_center_half_extents(center : Vec3, half_extents : Vec3) -> Aabb3 {
+  { min: center - half_extents, max: center + half_extents }
 }
 
 ///|
@@ -235,7 +230,7 @@ pub fn Aabb3::from_points(points : FixedArray[Vec3]) -> Aabb3? {
     low = low.min(point)
     high = high.max(point)
   }
-  Some({ min: low, max: high, })
+  Some({ min: low, max: high })
 }
 
 ///|
@@ -243,8 +238,8 @@ pub fn Aabb3::from_points(points : FixedArray[Vec3]) -> Aabb3? {
 pub fn Aabb3::empty() -> Aabb3 {
   let infinity : Double = 1.7976931348623157e308
   {
-    min: { x: infinity, y: infinity, z: infinity, },
-    max: { x: -infinity, y: -infinity, z: -infinity, },
+    min: { x: infinity, y: infinity, z: infinity },
+    max: { x: -infinity, y: -infinity, z: -infinity },
   }
 }
 
@@ -333,21 +328,21 @@ pub fn Aabb3::intersection(self : Aabb3, other : Aabb3) -> Aabb3? {
   if low.x >= high.x || low.y >= high.y || low.z >= high.z {
     None
   } else {
-    Some({ min: low, max: high, })
+    Some({ min: low, max: high })
   }
 }
 
 ///|
 /// The smallest box containing both.
 pub fn Aabb3::union(self : Aabb3, other : Aabb3) -> Aabb3 {
-  { min: self.min.min(other.min), max: self.max.max(other.max), }
+  { min: self.min.min(other.min), max: self.max.max(other.max) }
 }
 
 ///|
 /// The same box grown by `amount` in every direction.
 pub fn Aabb3::expand(self : Aabb3, amount : Double) -> Aabb3 {
-  let padding : Vec3 = { x: amount, y: amount, z: amount, }
-  { min: self.min - padding, max: self.max + padding, }
+  let padding : Vec3 = { x: amount, y: amount, z: amount }
+  { min: self.min - padding, max: self.max + padding }
 }
 
 ///|
@@ -356,14 +351,14 @@ pub fn Aabb3::corners(self : Aabb3) -> FixedArray[Vec3] {
   let low = self.min
   let high = self.max
   [
-    { x: low.x, y: low.y, z: low.z, },
-    { x: high.x, y: low.y, z: low.z, },
-    { x: high.x, y: high.y, z: low.z, },
-    { x: low.x, y: high.y, z: low.z, },
-    { x: low.x, y: low.y, z: high.z, },
-    { x: high.x, y: low.y, z: high.z, },
-    { x: high.x, y: high.y, z: high.z, },
-    { x: low.x, y: high.y, z: high.z, },
+    { x: low.x, y: low.y, z: low.z },
+    { x: high.x, y: low.y, z: low.z },
+    { x: high.x, y: high.y, z: low.z },
+    { x: low.x, y: high.y, z: low.z },
+    { x: low.x, y: low.y, z: high.z },
+    { x: high.x, y: low.y, z: high.z },
+    { x: high.x, y: high.y, z: high.z },
+    { x: low.x, y: high.y, z: high.z },
   ]
 }
 
@@ -392,7 +387,7 @@ pub fn Aabb3::approx(self : Aabb3, other : Aabb3, eps? : Double) -> Bool {
 }
 
 ///|
-pub impl Show for Aabb3 with fn output(self, logger) {
+pub impl Show for Aabb3 with output(self, logger) {
   logger.write_string("Aabb3[\{self.min}, \{self.max}]")
 }
 
@@ -400,7 +395,7 @@ pub impl Show for Aabb3 with fn output(self, logger) {
 pub extend Aabb3 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Aabb3 with fn to_repr(self) {
+pub impl Debug for Aabb3 with to_repr(self) {
   @debug.Repr::ctor("Aabb3", [
     (Some("min"), self.min.to_repr()),
     (Some("max"), self.max.to_repr()),

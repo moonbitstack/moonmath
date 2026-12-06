@@ -11,13 +11,12 @@
 /// the same points as the equivalent positive one, with the corners swapped.
 ///
 /// Values are immutable.
-#derive(Eq)
 pub(all) struct Rect {
   /// The corner with the smallest coordinate on each axis.
   origin : Vec2
   /// How far it extends along each axis; never negative.
   size : Vec2
-}
+} derive(Eq)
 
 ///|
 pub extend Rect with Eq::{equal, not_equal}
@@ -25,7 +24,7 @@ pub extend Rect with Eq::{equal, not_equal}
 ///|
 /// The rectangle at `origin` extending `size`.
 pub fn Rect::new(origin : Vec2, size : Vec2) -> Rect {
-  { origin, size, }
+  { origin, size }
 }
 
 ///|
@@ -33,13 +32,8 @@ pub fn Rect::new(origin : Vec2, size : Vec2) -> Rect {
 ///
 /// The usual spelling for a layout node; which way is "top" is the caller's
 /// convention, as everywhere else here.
-pub fn Rect::from_xywh(
-  x : Float,
-  y : Float,
-  width : Float,
-  height : Float,
-) -> Rect {
-  { origin: { x, y, }, size: { x: width, y: height, }, }
+pub fn Rect::from_xywh(x : Float, y : Float, width : Float, height : Float) -> Rect {
+  { origin: { x, y }, size: { x: width, y: height } }
 }
 
 ///|
@@ -51,27 +45,21 @@ pub fn Rect::from_edges(
   bottom : Float,
 ) -> Rect {
   {
-    origin: { x: left.min(right), y: top.min(bottom), },
-    size: { x: (right - left).abs(), y: (bottom - top).abs(), },
+    origin: { x: left.min(right), y: top.min(bottom) },
+    size: { x: (right - left).abs(), y: (bottom - top).abs() },
   }
 }
 
 ///|
 /// The corner with the smaller coordinates.
 pub fn Rect::min(self : Rect) -> Vec2 {
-  {
-    x: self.origin.x.min(self.origin.x + self.size.x),
-    y: self.origin.y.min(self.origin.y + self.size.y),
-  }
+  { x: self.origin.x.min(self.origin.x + self.size.x), y: self.origin.y.min(self.origin.y + self.size.y) }
 }
 
 ///|
 /// The corner with the larger coordinates.
 pub fn Rect::max(self : Rect) -> Vec2 {
-  {
-    x: self.origin.x.max(self.origin.x + self.size.x),
-    y: self.origin.y.max(self.origin.y + self.size.y),
-  }
+  { x: self.origin.x.max(self.origin.x + self.size.x), y: self.origin.y.max(self.origin.y + self.size.y) }
 }
 
 ///|
@@ -140,12 +128,12 @@ pub fn Rect::intersection(self : Rect, other : Rect) -> Rect? {
   let a1 = self.max()
   let b0 = other.min()
   let b1 = other.max()
-  let low : Vec2 = { x: a0.x.max(b0.x), y: a0.y.max(b0.y), }
-  let high : Vec2 = { x: a1.x.min(b1.x), y: a1.y.min(b1.y), }
+  let low : Vec2 = { x: a0.x.max(b0.x), y: a0.y.max(b0.y) }
+  let high : Vec2 = { x: a1.x.min(b1.x), y: a1.y.min(b1.y) }
   if high.x <= low.x || high.y <= low.y {
     None
   } else {
-    Some({ origin: low, size: high - low, })
+    Some({ origin: low, size: high - low })
   }
 }
 
@@ -154,7 +142,7 @@ pub fn Rect::intersection(self : Rect, other : Rect) -> Rect? {
 pub fn Rect::union(self : Rect, other : Rect) -> Rect {
   let low = self.min().min(other.min())
   let high = self.max().max(other.max())
-  { origin: low, size: high - low, }
+  { origin: low, size: high - low }
 }
 
 ///|
@@ -167,21 +155,21 @@ pub fn Rect::inset(self : Rect, amount : Float) -> Rect {
   let width = self.width() - twice * amount
   let height = self.height() - twice * amount
   let center = self.center()
-  let size : Vec2 = { x: width.max(0.0), y: height.max(0.0), }
+  let size : Vec2 = { x: width.max(0.0), y: height.max(0.0) }
   let half : Float = 0.5
-  { origin: center - size.scale(half), size, }
+  { origin: center - size.scale(half), size }
 }
 
 ///|
 /// The same rectangle moved by `offset`.
 pub fn Rect::translate(self : Rect, offset : Vec2) -> Rect {
-  { origin: self.origin + offset, size: self.size, }
+  { origin: self.origin + offset, size: self.size }
 }
 
 ///|
 /// The same points as an axis-aligned box.
 pub fn Rect::to_aabb(self : Rect) -> Aabb2 {
-  { min: self.min(), max: self.max(), }
+  { min: self.min(), max: self.max() }
 }
 
 ///|
@@ -189,7 +177,12 @@ pub fn Rect::to_aabb(self : Rect) -> Aabb2 {
 pub fn Rect::corners(self : Rect) -> FixedArray[Vec2] {
   let low = self.min()
   let high = self.max()
-  [low, { x: high.x, y: low.y, }, high, { x: low.x, y: high.y, }]
+  [
+    low,
+    { x: high.x, y: low.y },
+    high,
+    { x: low.x, y: high.y },
+  ]
 }
 
 ///|
@@ -199,15 +192,17 @@ pub fn Rect::approx(self : Rect, other : Rect, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Show for Rect with fn output(self, logger) {
-  logger.write_string("Rect(\{self.origin}, \{self.size})")
+pub impl Show for Rect with output(self, logger) {
+  logger.write_string(
+    "Rect(\{self.origin}, \{self.size})",
+  )
 }
 
 ///|
 pub extend Rect with Show::{output, to_string}
 
 ///|
-pub impl Debug for Rect with fn to_repr(self) {
+pub impl Debug for Rect with to_repr(self) {
   @debug.Repr::ctor("Rect", [
     (Some("origin"), self.origin.to_repr()),
     (Some("size"), self.size.to_repr()),

@@ -39,7 +39,7 @@ test "unsigned vectors count things and cannot go negative" {
 
 ///|
 test "integer vectors work as keys" {
-  let heights : @hashmap.HashMap[IVec2, Int32] = @hashmap.HashMap([])
+  let heights : @hashmap.HashMap[IVec2, Int] = @hashmap.HashMap([])
   heights.set(IVec2::new(0, 0), 3)
   heights.set(IVec2::new(1, 0), 5)
   assert_eq(heights.get(IVec2::new(0, 0)), Some(3))

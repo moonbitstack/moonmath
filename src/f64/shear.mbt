@@ -41,9 +41,9 @@ pub fn Shear::zero() -> Shear {
 /// The shear as a linear map, ready to compose with a rotation or a scale.
 pub fn Shear::to_mat3(self : Shear) -> Mat3 {
   Mat3::from_cols(
-    { x: 1.0, y: 0.0, z: 0.0, },
-    { x: self.xy, y: 1.0, z: 0.0, },
-    { x: self.xz, y: self.yz, z: 1.0, },
+    { x: 1.0, y: 0.0, z: 0.0 },
+    { x: self.xy, y: 1.0, z: 0.0 },
+    { x: self.xz, y: self.yz, z: 1.0 },
   )
 }
 

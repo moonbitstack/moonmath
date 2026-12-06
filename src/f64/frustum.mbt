@@ -19,7 +19,7 @@ pub struct Frustum {
 
 ///|
 /// Whether the two hold the same six planes, exactly.
-pub impl Eq for Frustum with fn equal(self, other) {
+pub impl Eq for Frustum with equal(self, other) {
   for i in 0..<6 {
     if self.planes[i] != other.planes[i] {
       return false
@@ -47,7 +47,7 @@ pub fn Frustum::planes(self : Frustum) -> FixedArray[Plane] {
 ///|
 /// The plane at `index`, counted from zero in the order left, right, bottom,
 /// top, near, far.
-pub fn Frustum::plane(self : Frustum, index : Int32) -> Plane {
+pub fn Frustum::plane(self : Frustum, index : Int) -> Plane {
   self.planes[index]
 }
 
@@ -62,7 +62,9 @@ pub fn Frustum::plane(self : Frustum, index : Int32) -> Plane {
 ///
 /// ```mbt check
 /// test {
-///   let projection = @f64.Mat4::perspective(@f64.half_pi, 1.0, 0.1, 100.0)
+///   let projection = @f64.Mat4::perspective(
+///     @f64.half_pi, 1.0, 0.1, 100.0,
+///   )
 ///   let frustum = @f64.Frustum::from_matrix(projection).unwrap()
 ///   // A point just in front of the camera is inside, one behind it is not.
 ///   assert_true(frustum.contains_point(@f64.Vec3::new(0.0, 0.0, -1.0)))
@@ -84,7 +86,9 @@ pub fn Frustum::from_matrix_gl(m : Mat4) -> Frustum? {
   let r1 = m.row(1)
   let r2 = m.row(2)
   let r3 = m.row(3)
-  Frustum::from_clip_rows(r3 + r0, r3 - r0, r3 + r1, r3 - r1, r3 + r2, r3 - r2)
+  Frustum::from_clip_rows(
+    r3 + r0, r3 - r0, r3 + r1, r3 - r1, r3 + r2, r3 - r2,
+  )
 }
 
 ///|
@@ -107,7 +111,7 @@ fn Frustum::from_clip_rows(
       None => return None
       Some(unit) => {
         let scale : Double = 1.0 / normal.length()
-        planes[i] = { normal: unit, distance: -row.w * scale, }
+        planes[i] = { normal: unit, distance: -row.w * scale }
       }
     }
   }
@@ -208,7 +212,7 @@ pub fn Frustum::approx(self : Frustum, other : Frustum, eps? : Double) -> Bool {
 }
 
 ///|
-pub impl Show for Frustum with fn output(self, logger) {
+pub impl Show for Frustum with output(self, logger) {
   logger.write_string("Frustum[")
   for i in 0..<6 {
     if i > 0 {
@@ -223,7 +227,7 @@ pub impl Show for Frustum with fn output(self, logger) {
 pub extend Frustum with Show::{output, to_string}
 
 ///|
-pub impl Debug for Frustum with fn to_repr(self) {
+pub impl Debug for Frustum with to_repr(self) {
   let children : Array[@debug.Repr] = Array(capacity=6)
   for i in 0..<6 {
     children.push(self.planes[i].to_repr())
