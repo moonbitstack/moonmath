@@ -9,6 +9,7 @@
 /// buffer: `to_array` gives the four in the order the buffer wants them.
 ///
 /// Values are immutable; every operation returns a new one.
+#derive(Eq)
 pub(all) struct Vec4 {
   /// The x component: east.
   x : Float
@@ -18,7 +19,7 @@ pub(all) struct Vec4 {
   z : Float
   /// The fourth component: one for a point, zero for a direction.
   w : Float
-} derive(Eq)
+}
 
 ///|
 pub extend Vec4 with Eq::{equal, not_equal}
@@ -26,49 +27,49 @@ pub extend Vec4 with Eq::{equal, not_equal}
 ///|
 /// The vector from its four components.
 pub fn Vec4::new(x : Float, y : Float, z : Float, w : Float) -> Vec4 {
-  { x, y, z, w }
+  { x, y, z, w, }
 }
 
 ///|
 /// The same value in all four components.
 pub fn Vec4::splat(value : Float) -> Vec4 {
-  { x: value, y: value, z: value, w: value }
+  { x: value, y: value, z: value, w: value, }
 }
 
 ///|
 /// The zero vector.
 pub fn Vec4::zero() -> Vec4 {
-  { x: 0.0, y: 0.0, z: 0.0, w: 0.0 }
+  { x: 0.0, y: 0.0, z: 0.0, w: 0.0, }
 }
 
 ///|
 /// The vector with one in every component.
 pub fn Vec4::one() -> Vec4 {
-  { x: 1.0, y: 1.0, z: 1.0, w: 1.0 }
+  { x: 1.0, y: 1.0, z: 1.0, w: 1.0, }
 }
 
 ///|
 /// The unit vector along +x.
 pub fn Vec4::unit_x() -> Vec4 {
-  { x: 1.0, y: 0.0, z: 0.0, w: 0.0 }
+  { x: 1.0, y: 0.0, z: 0.0, w: 0.0, }
 }
 
 ///|
 /// The unit vector along +y.
 pub fn Vec4::unit_y() -> Vec4 {
-  { x: 0.0, y: 1.0, z: 0.0, w: 0.0 }
+  { x: 0.0, y: 1.0, z: 0.0, w: 0.0, }
 }
 
 ///|
 /// The unit vector along +z.
 pub fn Vec4::unit_z() -> Vec4 {
-  { x: 0.0, y: 0.0, z: 1.0, w: 0.0 }
+  { x: 0.0, y: 0.0, z: 1.0, w: 0.0, }
 }
 
 ///|
 /// The unit vector along +w.
 pub fn Vec4::unit_w() -> Vec4 {
-  { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }
+  { x: 0.0, y: 0.0, z: 0.0, w: 1.0, }
 }
 
 ///|
@@ -142,13 +143,23 @@ pub fn Vec4::normalize_or(self : Vec4, fallback : Vec4) -> Vec4 {
 /// This is how a homogeneous position is taken out of projective space: divide
 /// by `w` with `divide`, or scale by its reciprocal.
 pub fn Vec4::scale(self : Vec4, factor : Float) -> Vec4 {
-  { x: self.x * factor, y: self.y * factor, z: self.z * factor, w: self.w * factor }
+  {
+    x: self.x * factor,
+    y: self.y * factor,
+    z: self.z * factor,
+    w: self.w * factor,
+  }
 }
 
 ///|
 /// The vector divided by `divisor`, component by component.
 pub fn Vec4::divide(self : Vec4, divisor : Float) -> Vec4 {
-  { x: self.x / divisor, y: self.y / divisor, z: self.z / divisor, w: self.w / divisor }
+  {
+    x: self.x / divisor,
+    y: self.y / divisor,
+    z: self.z / divisor,
+    w: self.w / divisor,
+  }
 }
 
 ///|
@@ -198,25 +209,25 @@ pub fn Vec4::clamp(self : Vec4, low : Vec4, high : Vec4) -> Vec4 {
 ///|
 /// The same vector with a new x component.
 pub fn Vec4::with_x(self : Vec4, x : Float) -> Vec4 {
-  { x, y: self.y, z: self.z, w: self.w }
+  { x, y: self.y, z: self.z, w: self.w, }
 }
 
 ///|
 /// The same vector with a new y component.
 pub fn Vec4::with_y(self : Vec4, y : Float) -> Vec4 {
-  { x: self.x, y, z: self.z, w: self.w }
+  { x: self.x, y, z: self.z, w: self.w, }
 }
 
 ///|
 /// The same vector with a new z component.
 pub fn Vec4::with_z(self : Vec4, z : Float) -> Vec4 {
-  { x: self.x, y: self.y, z, w: self.w }
+  { x: self.x, y: self.y, z, w: self.w, }
 }
 
 ///|
 /// The same vector with a new w component.
 pub fn Vec4::with_w(self : Vec4, w : Float) -> Vec4 {
-  { x: self.x, y: self.y, z: self.z, w }
+  { x: self.x, y: self.y, z: self.z, w, }
 }
 
 ///|
@@ -254,7 +265,11 @@ pub fn Vec4::clamp_length(self : Vec4, low : Float, high : Float) -> Vec4 {
 /// A step of a solver on four unknowns: the distance covered is `max_delta`
 /// however far away the target is, and the target itself once it is nearer than
 /// that.
-pub fn Vec4::move_towards(self : Vec4, target : Vec4, max_delta : Float) -> Vec4 {
+pub fn Vec4::move_towards(
+  self : Vec4,
+  target : Vec4,
+  max_delta : Float,
+) -> Vec4 {
   let delta = target - self
   let length = delta.length()
   if length <= max_delta || length == 0.0 {
@@ -267,26 +282,36 @@ pub fn Vec4::move_towards(self : Vec4, target : Vec4, max_delta : Float) -> Vec4
 ///|
 /// The vector with every component replaced by its absolute value.
 pub fn Vec4::abs(self : Vec4) -> Vec4 {
-  { x: self.x.abs(), y: self.y.abs(), z: self.z.abs(), w: self.w.abs() }
+  { x: self.x.abs(), y: self.y.abs(), z: self.z.abs(), w: self.w.abs(), }
 }
 
 ///|
 /// The vector with every component rounded down to a whole number.
 pub fn Vec4::floor(self : Vec4) -> Vec4 {
-  { x: self.x.floor(), y: self.y.floor(), z: self.z.floor(), w: self.w.floor() }
+  {
+    x: self.x.floor(),
+    y: self.y.floor(),
+    z: self.z.floor(),
+    w: self.w.floor(),
+  }
 }
 
 ///|
 /// The vector with every component rounded up to a whole number.
 pub fn Vec4::ceil(self : Vec4) -> Vec4 {
-  { x: self.x.ceil(), y: self.y.ceil(), z: self.z.ceil(), w: self.w.ceil() }
+  { x: self.x.ceil(), y: self.y.ceil(), z: self.z.ceil(), w: self.w.ceil(), }
 }
 
 ///|
 /// The vector with every component rounded to the nearest whole number, a half
 /// going up.
 pub fn Vec4::round(self : Vec4) -> Vec4 {
-  { x: self.x.round(), y: self.y.round(), z: self.z.round(), w: self.w.round() }
+  {
+    x: self.x.round(),
+    y: self.y.round(),
+    z: self.z.round(),
+    w: self.w.round(),
+  }
 }
 
 ///|
@@ -303,20 +328,20 @@ pub fn Vec4::fract(self : Vec4) -> Vec4 {
 ///|
 /// The first two components.
 pub fn Vec4::xy(self : Vec4) -> Vec2 {
-  { x: self.x, y: self.y }
+  { x: self.x, y: self.y, }
 }
 
 ///|
 /// The first three components: the position a homogeneous point names, before
 /// the division by `w`.
 pub fn Vec4::xyz(self : Vec4) -> Vec3 {
-  { x: self.x, y: self.y, z: self.z }
+  { x: self.x, y: self.y, z: self.z, }
 }
 
 ///|
 /// All four components backwards: `(w, z, y, x)`.
 pub fn Vec4::wzyx(self : Vec4) -> Vec4 {
-  { x: self.w, y: self.z, z: self.y, w: self.x }
+  { x: self.w, y: self.z, z: self.y, w: self.x, }
 }
 
 ///|
@@ -329,13 +354,13 @@ pub fn Vec4::to_array(self : Vec4) -> FixedArray[Float] {
 /// Whether every component is finite.
 pub fn Vec4::is_finite(self : Vec4) -> Bool {
   !(self.x.is_nan() ||
-    self.x.is_inf() ||
-    self.y.is_nan() ||
-    self.y.is_inf() ||
-    self.z.is_nan() ||
-    self.z.is_inf() ||
-    self.w.is_nan() ||
-    self.w.is_inf())
+  self.x.is_inf() ||
+  self.y.is_nan() ||
+  self.y.is_inf() ||
+  self.z.is_nan() ||
+  self.z.is_inf() ||
+  self.w.is_nan() ||
+  self.w.is_inf())
 }
 
 ///|
@@ -348,7 +373,7 @@ pub fn Vec4::approx(self : Vec4, other : Vec4, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Add for Vec4 with add(self, other) {
+pub impl Add for Vec4 with fn add(self, other) {
   {
     x: self.x + other.x,
     y: self.y + other.y,
@@ -361,7 +386,7 @@ pub impl Add for Vec4 with add(self, other) {
 pub extend Vec4 with Add::{add}
 
 ///|
-pub impl Sub for Vec4 with sub(self, other) {
+pub impl Sub for Vec4 with fn sub(self, other) {
   {
     x: self.x - other.x,
     y: self.y - other.y,
@@ -374,7 +399,7 @@ pub impl Sub for Vec4 with sub(self, other) {
 pub extend Vec4 with Sub::{sub}
 
 ///|
-pub impl Mul for Vec4 with mul(self, other) {
+pub impl Mul for Vec4 with fn mul(self, other) {
   {
     x: self.x * other.x,
     y: self.y * other.y,
@@ -387,7 +412,7 @@ pub impl Mul for Vec4 with mul(self, other) {
 pub extend Vec4 with Mul::{mul}
 
 ///|
-pub impl Div for Vec4 with div(self, other) {
+pub impl Div for Vec4 with fn div(self, other) {
   {
     x: self.x / other.x,
     y: self.y / other.y,
@@ -400,15 +425,15 @@ pub impl Div for Vec4 with div(self, other) {
 pub extend Vec4 with Div::{div}
 
 ///|
-pub impl Neg for Vec4 with neg(self) {
-  { x: -self.x, y: -self.y, z: -self.z, w: -self.w }
+pub impl Neg for Vec4 with fn neg(self) {
+  { x: -self.x, y: -self.y, z: -self.z, w: -self.w, }
 }
 
 ///|
 pub extend Vec4 with Neg::{neg}
 
 ///|
-pub impl Show for Vec4 with output(self, logger) {
+pub impl Show for Vec4 with fn output(self, logger) {
   logger.write_string("Vec4(\{self.x}, \{self.y}, \{self.z}, \{self.w})")
 }
 
@@ -416,7 +441,7 @@ pub impl Show for Vec4 with output(self, logger) {
 pub extend Vec4 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Vec4 with to_repr(self) {
+pub impl Debug for Vec4 with fn to_repr(self) {
   @debug.Repr::ctor("Vec4", [
     (Some("x"), @debug.Repr::float(self.x)),
     (Some("y"), @debug.Repr::float(self.y)),

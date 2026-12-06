@@ -15,7 +15,7 @@
 
 ///|
 /// How many operations each timed closure runs.
-let batch : Int = 64
+let batch : Int32 = 64
 
 ///|
 test "bench Vec3::dot" (b : @bench.T) {
@@ -84,7 +84,11 @@ fn sample_matrix() -> @moonmath.Mat4 {
 ///|
 test "bench Mat4 multiplication" (b : @bench.T) {
   let a = sample_matrix()
-  let c = @moonmath.Mat4::look_at(@moonmath.Vec3::new(4.0, 5.0, 6.0), @moonmath.Vec3::zero(), @moonmath.Vec3::unit_y())
+  let c = @moonmath.Mat4::look_at(
+    @moonmath.Vec3::new(4.0, 5.0, 6.0),
+    @moonmath.Vec3::zero(),
+    @moonmath.Vec3::unit_y(),
+  )
   b.bench(fn() {
     let mut total : Float = 0.0
     for _ in 0..<batch {
@@ -124,7 +128,10 @@ test "bench Mat4::transform_point" (b : @bench.T) {
 
 ///|
 test "bench Quat::rotate" (b : @bench.T) {
-  let q = @moonmath.Quat::from_axis_angle(@moonmath.Vec3::new(1.0, 2.0, 3.0), 0.5)
+  let q = @moonmath.Quat::from_axis_angle(
+    @moonmath.Vec3::new(1.0, 2.0, 3.0),
+    0.5,
+  )
   let v = @moonmath.Vec3::new(0.5, -1.5, 2.0)
   b.bench(fn() {
     let mut total : Float = 0.0
@@ -150,7 +157,10 @@ test "bench Quat::slerp" (b : @bench.T) {
 
 ///|
 test "bench Quat::to_mat3" (b : @bench.T) {
-  let q = @moonmath.Quat::from_axis_angle(@moonmath.Vec3::new(1.0, 2.0, 3.0), 0.5)
+  let q = @moonmath.Quat::from_axis_angle(
+    @moonmath.Vec3::new(1.0, 2.0, 3.0),
+    0.5,
+  )
   b.bench(fn() {
     let mut total : Float = 0.0
     for _ in 0..<batch {
@@ -162,7 +172,10 @@ test "bench Quat::to_mat3" (b : @bench.T) {
 
 ///|
 test "bench Ray3 against a sphere" (b : @bench.T) {
-  let ray = @moonmath.Ray3::new(@moonmath.Vec3::new(0.0, 0.0, 5.0), -@moonmath.Vec3::unit_z())
+  let ray = @moonmath.Ray3::new(
+    @moonmath.Vec3::new(0.0, 0.0, 5.0),
+    -@moonmath.Vec3::unit_z(),
+  )
   let sphere = @moonmath.Sphere::new(@moonmath.Vec3::zero(), 1.0)
   b.bench(fn() {
     let mut hits = 0
@@ -177,7 +190,10 @@ test "bench Ray3 against a sphere" (b : @bench.T) {
 
 ///|
 test "bench Ray3 against a box" (b : @bench.T) {
-  let ray = @moonmath.Ray3::new(@moonmath.Vec3::new(0.0, 0.0, 5.0), -@moonmath.Vec3::unit_z())
+  let ray = @moonmath.Ray3::new(
+    @moonmath.Vec3::new(0.0, 0.0, 5.0),
+    -@moonmath.Vec3::unit_z(),
+  )
   let box = @moonmath.Aabb3::new(-@moonmath.Vec3::one(), @moonmath.Vec3::one())
   b.bench(fn() {
     let mut hits = 0
@@ -192,14 +208,19 @@ test "bench Ray3 against a box" (b : @bench.T) {
 
 ///|
 test "bench Frustum::intersects_aabb" (b : @bench.T) {
-  let projection = @moonmath.Mat4::perspective(@moonmath.half_pi, 1.5, 0.1, 100.0)
+  let projection = @moonmath.Mat4::perspective(
+    @moonmath.half_pi, 1.5, 0.1, 100.0,
+  )
   let view = @moonmath.Mat4::look_at(
     @moonmath.Vec3::new(0.0, 0.0, 10.0),
     @moonmath.Vec3::zero(),
     @moonmath.Vec3::unit_y(),
   )
   let frustum = @moonmath.Frustum::from_matrix(projection * view).unwrap()
-  let box = @moonmath.Aabb3::new(@moonmath.Vec3::new(-1.0, -1.0, -1.0), @moonmath.Vec3::one())
+  let box = @moonmath.Aabb3::new(
+    @moonmath.Vec3::new(-1.0, -1.0, -1.0),
+    @moonmath.Vec3::one(),
+  )
   b.bench(fn() {
     let mut hits = 0
     for _ in 0..<batch {

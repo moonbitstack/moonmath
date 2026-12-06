@@ -123,7 +123,11 @@ pub fn Interval::is_finite(self : Interval) -> Bool {
 
 ///|
 /// Whether the two intervals agree end for end to within `eps`.
-pub fn Interval::approx(self : Interval, other : Interval, eps? : Double) -> Bool {
+pub fn Interval::approx(
+  self : Interval,
+  other : Interval,
+  eps? : Double,
+) -> Bool {
   approx(self.min, other.min, eps?) && approx(self.max, other.max, eps?)
 }
 

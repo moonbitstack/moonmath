@@ -11,12 +11,13 @@
 /// want.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Affine2 {
   /// The part that turns and scales: a 2×2 matrix.
   linear : Mat2
   /// The part that moves.
   translation : Vec2
-} derive(Eq)
+}
 
 ///|
 pub extend Affine2 with Eq::{equal, not_equal}
@@ -24,46 +25,49 @@ pub extend Affine2 with Eq::{equal, not_equal}
 ///|
 /// The transform that maps `v` to `linear * v + translation`.
 pub fn Affine2::new(linear : Mat2, translation : Vec2) -> Affine2 {
-  { linear, translation }
+  { linear, translation, }
 }
 
 ///|
 /// The transform that changes nothing.
 pub fn Affine2::identity() -> Affine2 {
-  { linear: Mat2::identity(), translation: Vec2::zero() }
+  { linear: Mat2::identity(), translation: Vec2::zero(), }
 }
 
 ///|
 /// The transform that moves every point by `offset`.
 pub fn Affine2::from_translation(offset : Vec2) -> Affine2 {
-  { linear: Mat2::identity(), translation: offset }
+  { linear: Mat2::identity(), translation: offset, }
 }
 
 ///|
 /// The transform that scales each axis by the matching component of `scale`.
 pub fn Affine2::from_scale(scale : Vec2) -> Affine2 {
-  { linear: Mat2::from_scale(scale), translation: Vec2::zero() }
+  { linear: Mat2::from_scale(scale), translation: Vec2::zero(), }
 }
 
 ///|
 /// The transform that turns counter-clockwise by `radians` about the origin.
 pub fn Affine2::from_angle(radians : Float) -> Affine2 {
-  { linear: Mat2::from_angle(radians), translation: Vec2::zero() }
+  { linear: Mat2::from_angle(radians), translation: Vec2::zero(), }
 }
 
 ///|
 /// The transform that turns by `radians` and then moves by `offset`.
-pub fn Affine2::from_angle_translation(radians : Float, offset : Vec2) -> Affine2 {
-  { linear: Mat2::from_angle(radians), translation: offset }
+pub fn Affine2::from_angle_translation(
+  radians : Float,
+  offset : Vec2,
+) -> Affine2 {
+  { linear: Mat2::from_angle(radians), translation: offset, }
 }
 
 ///|
 /// The same transform as a 3×3 matrix, with `(0, 0, 1)` as its last row.
 pub fn Affine2::to_mat3(self : Affine2) -> Mat3 {
   {
-    c0: { x: self.linear.c0.x, y: self.linear.c0.y, z: 0.0 },
-    c1: { x: self.linear.c1.x, y: self.linear.c1.y, z: 0.0 },
-    c2: { x: self.translation.x, y: self.translation.y, z: 1.0 },
+    c0: { x: self.linear.c0.x, y: self.linear.c0.y, z: 0.0, },
+    c1: { x: self.linear.c1.x, y: self.linear.c1.y, z: 0.0, },
+    c2: { x: self.translation.x, y: self.translation.y, z: 1.0, },
   }
 }
 
@@ -79,7 +83,7 @@ pub fn Affine2::from_mat3(m : Mat3) -> Affine2? {
   } else {
     Some({
       linear: Mat2::from_cols(m.c0.xy(), m.c1.xy()),
-      translation: { x: m.c2.x, y: m.c2.y },
+      translation: { x: m.c2.x, y: m.c2.y, },
     })
   }
 }
@@ -93,10 +97,11 @@ pub fn Affine2::from_mat3(m : Mat3) -> Affine2? {
 pub fn Affine2::inverse(self : Affine2) -> Affine2? {
   match self.linear.inverse() {
     None => None
-    Some(inverse) => Some({
-      linear: inverse,
-      translation: -(inverse.mul_vec2(self.translation)),
-    })
+    Some(inverse) =>
+      Some({
+        linear: inverse,
+        translation: -inverse.mul_vec2(self.translation),
+      })
   }
 }
 
@@ -129,7 +134,7 @@ pub fn Affine2::is_finite(self : Affine2) -> Bool {
 
 ///|
 /// The transform that applies `other` first and then `self`.
-pub impl Mul for Affine2 with mul(self, other) {
+pub impl Mul for Affine2 with fn mul(self, other) {
   {
     linear: self.linear * other.linear,
     translation: self.linear.mul_vec2(other.translation) + self.translation,
@@ -142,7 +147,7 @@ pub extend Affine2 with Mul::{mul}
 ///|
 /// The composition with the inverse of the right-hand side; aborts when that
 /// side is singular.
-pub impl Div for Affine2 with div(self, other) {
+pub impl Div for Affine2 with fn div(self, other) {
   match other.inverse() {
     Some(inverse) => self * inverse
     None => abort("Affine2 division by a singular transform")
@@ -153,17 +158,15 @@ pub impl Div for Affine2 with div(self, other) {
 pub extend Affine2 with Div::{div}
 
 ///|
-pub impl Show for Affine2 with output(self, logger) {
-  logger.write_string(
-    "Affine2[\{self.linear}, \{self.translation}]",
-  )
+pub impl Show for Affine2 with fn output(self, logger) {
+  logger.write_string("Affine2[\{self.linear}, \{self.translation}]")
 }
 
 ///|
 pub extend Affine2 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Affine2 with to_repr(self) {
+pub impl Debug for Affine2 with fn to_repr(self) {
   @debug.Repr::ctor("Affine2", [
     (Some("linear"), self.linear.to_repr()),
     (Some("translation"), self.translation.to_repr()),
@@ -183,12 +186,13 @@ pub extend Affine2 with Debug::{to_repr}
 /// vector.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Affine3 {
   /// The part that turns and scales: a 3×3 matrix.
   linear : Mat3
   /// The part that moves.
   translation : Vec3
-} derive(Eq)
+}
 
 ///|
 pub extend Affine3 with Eq::{equal, not_equal}
@@ -196,37 +200,37 @@ pub extend Affine3 with Eq::{equal, not_equal}
 ///|
 /// The transform that maps `v` to `linear * v + translation`.
 pub fn Affine3::new(linear : Mat3, translation : Vec3) -> Affine3 {
-  { linear, translation }
+  { linear, translation, }
 }
 
 ///|
 /// The transform that changes nothing.
 pub fn Affine3::identity() -> Affine3 {
-  { linear: Mat3::identity(), translation: Vec3::zero() }
+  { linear: Mat3::identity(), translation: Vec3::zero(), }
 }
 
 ///|
 /// The transform that moves every point by `offset`.
 pub fn Affine3::from_translation(offset : Vec3) -> Affine3 {
-  { linear: Mat3::identity(), translation: offset }
+  { linear: Mat3::identity(), translation: offset, }
 }
 
 ///|
 /// The transform that scales each axis by the matching component of `scale`.
 pub fn Affine3::from_scale(scale : Vec3) -> Affine3 {
-  { linear: Mat3::from_scale(scale), translation: Vec3::zero() }
+  { linear: Mat3::from_scale(scale), translation: Vec3::zero(), }
 }
 
 ///|
 /// The transform that applies the rotation, about the origin.
 pub fn Affine3::from_rotation(rotation : Quat) -> Affine3 {
-  { linear: rotation.to_mat3(), translation: Vec3::zero() }
+  { linear: rotation.to_mat3(), translation: Vec3::zero(), }
 }
 
 ///|
 /// The transform that turns by `radians` about `axis`, by the right-hand rule.
 pub fn Affine3::from_axis_angle(axis : Vec3, radians : Float) -> Affine3 {
-  { linear: Mat3::from_axis_angle(axis, radians), translation: Vec3::zero() }
+  { linear: Mat3::from_axis_angle(axis, radians), translation: Vec3::zero(), }
 }
 
 ///|
@@ -254,11 +258,13 @@ pub fn Affine3::to_mat4(self : Affine3) -> Mat4 {
 /// The affine transform a 4×4 matrix holds, or `None` when the matrix is not
 /// affine.
 pub fn Affine3::from_mat4(m : Mat4) -> Affine3? {
-  if m.get(3, 0) != 0.0 || m.get(3, 1) != 0.0 || m.get(3, 2) != 0.0 ||
+  if m.get(3, 0) != 0.0 ||
+    m.get(3, 1) != 0.0 ||
+    m.get(3, 2) != 0.0 ||
     m.get(3, 3) != 1.0 {
     None
   } else {
-    Some({ linear: Mat3::from_mat4(m), translation: m.c3.xyz() })
+    Some({ linear: Mat3::from_mat4(m), translation: m.c3.xyz(), })
   }
 }
 
@@ -268,10 +274,11 @@ pub fn Affine3::from_mat4(m : Mat4) -> Affine3? {
 pub fn Affine3::inverse(self : Affine3) -> Affine3? {
   match self.linear.inverse() {
     None => None
-    Some(inverse) => Some({
-      linear: inverse,
-      translation: -(inverse.mul_vec3(self.translation)),
-    })
+    Some(inverse) =>
+      Some({
+        linear: inverse,
+        translation: -inverse.mul_vec3(self.translation),
+      })
   }
 }
 
@@ -309,7 +316,7 @@ pub fn Affine3::is_finite(self : Affine3) -> Bool {
 
 ///|
 /// The transform that applies `other` first and then `self`.
-pub impl Mul for Affine3 with mul(self, other) {
+pub impl Mul for Affine3 with fn mul(self, other) {
   {
     linear: self.linear * other.linear,
     translation: self.linear.mul_vec3(other.translation) + self.translation,
@@ -322,7 +329,7 @@ pub extend Affine3 with Mul::{mul}
 ///|
 /// The composition with the inverse of the right-hand side; aborts when that
 /// side is singular.
-pub impl Div for Affine3 with div(self, other) {
+pub impl Div for Affine3 with fn div(self, other) {
   match other.inverse() {
     Some(inverse) => self * inverse
     None => abort("Affine3 division by a singular transform")
@@ -333,17 +340,15 @@ pub impl Div for Affine3 with div(self, other) {
 pub extend Affine3 with Div::{div}
 
 ///|
-pub impl Show for Affine3 with output(self, logger) {
-  logger.write_string(
-    "Affine3[\{self.linear}, \{self.translation}]",
-  )
+pub impl Show for Affine3 with fn output(self, logger) {
+  logger.write_string("Affine3[\{self.linear}, \{self.translation}]")
 }
 
 ///|
 pub extend Affine3 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Affine3 with to_repr(self) {
+pub impl Debug for Affine3 with fn to_repr(self) {
   @debug.Repr::ctor("Affine3", [
     (Some("linear"), self.linear.to_repr()),
     (Some("translation"), self.translation.to_repr()),

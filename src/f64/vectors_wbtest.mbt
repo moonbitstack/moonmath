@@ -232,7 +232,9 @@ test "projection and rejection match numpy" {
 test "reflection matches numpy" {
   for case in vec3_reflection {
     let (incident, normal, expected) = case
-    assert_true(same(incident.reflect(normal).to_array(), expected.to_array(), 4))
+    assert_true(
+      same(incident.reflect(normal).to_array(), expected.to_array(), 4),
+    )
   }
 }
 
@@ -240,15 +242,21 @@ test "reflection matches numpy" {
 test "matrix products match numpy" {
   for case in mat2_product {
     let (a, b, expected, terms) = case
-    assert_true(close_to_terms((a * b).to_array(), expected.to_array(), terms, 1.0e-14))
+    assert_true(
+      close_to_terms((a * b).to_array(), expected.to_array(), terms, 1.0e-14),
+    )
   }
   for case in mat3_product {
     let (a, b, expected, terms) = case
-    assert_true(close_to_terms((a * b).to_array(), expected.to_array(), terms, 1.0e-14))
+    assert_true(
+      close_to_terms((a * b).to_array(), expected.to_array(), terms, 1.0e-14),
+    )
   }
   for case in mat4_product {
     let (a, b, expected, terms) = case
-    assert_true(close_to_terms((a * b).to_array(), expected.to_array(), terms, 1.0e-14))
+    assert_true(
+      close_to_terms((a * b).to_array(), expected.to_array(), terms, 1.0e-14),
+    )
   }
 }
 
@@ -256,15 +264,36 @@ test "matrix products match numpy" {
 test "matrix and vector products match numpy" {
   for case in mat2_vector {
     let (m, v, expected, terms) = case
-    assert_true(close_to_terms(m.mul_vec2(v).to_array(), expected.to_array(), terms, 1.0e-14))
+    assert_true(
+      close_to_terms(
+        m.mul_vec2(v).to_array(),
+        expected.to_array(),
+        terms,
+        1.0e-14,
+      ),
+    )
   }
   for case in mat3_vector {
     let (m, v, expected, terms) = case
-    assert_true(close_to_terms(m.mul_vec3(v).to_array(), expected.to_array(), terms, 1.0e-14))
+    assert_true(
+      close_to_terms(
+        m.mul_vec3(v).to_array(),
+        expected.to_array(),
+        terms,
+        1.0e-14,
+      ),
+    )
   }
   for case in mat4_vector {
     let (m, v, expected, terms) = case
-    assert_true(close_to_terms(m.mul_vec4(v).to_array(), expected.to_array(), terms, 1.0e-14))
+    assert_true(
+      close_to_terms(
+        m.mul_vec4(v).to_array(),
+        expected.to_array(),
+        terms,
+        1.0e-14,
+      ),
+    )
   }
 }
 
@@ -305,17 +334,23 @@ test "inverses match numpy" {
   for case in mat2_inverse {
     let (m, expected) = case
     let inverse = m.inverse().unwrap()
-    assert_true(relatively_close_all(inverse.to_array(), expected.to_array(), 1.0e-11))
+    assert_true(
+      relatively_close_all(inverse.to_array(), expected.to_array(), 1.0e-11),
+    )
   }
   for case in mat3_inverse {
     let (m, expected) = case
     let inverse = m.inverse().unwrap()
-    assert_true(relatively_close_all(inverse.to_array(), expected.to_array(), 1.0e-11))
+    assert_true(
+      relatively_close_all(inverse.to_array(), expected.to_array(), 1.0e-11),
+    )
   }
   for case in mat4_inverse {
     let (m, expected) = case
     let inverse = m.inverse().unwrap()
-    assert_true(relatively_close_all(inverse.to_array(), expected.to_array(), 1.0e-11))
+    assert_true(
+      relatively_close_all(inverse.to_array(), expected.to_array(), 1.0e-11),
+    )
   }
 }
 

@@ -20,7 +20,9 @@ fn proper_orders() -> Array[EulerOrder] {
 test "the identity rotation leaves everything where it is" {
   let identity = Quat::identity()
   assert_eq(identity, Quat::new(0.0, 0.0, 0.0, 1.0))
-  assert_true(identity.rotate(Vec3::new(1.0, -2.0, 3.0)).approx(Vec3::new(1.0, -2.0, 3.0)))
+  assert_true(
+    identity.rotate(Vec3::new(1.0, -2.0, 3.0)).approx(Vec3::new(1.0, -2.0, 3.0)),
+  )
   assert_true(identity.to_mat3().approx(Mat3::identity()))
   assert_true(identity.to_mat4().approx(Mat4::identity()))
   assert_true(identity.approx(Quat::identity()))
@@ -71,7 +73,9 @@ test "the inverse undoes the rotation" {
   // Scaling a quaternion does not change the rotation it names, but it does
   // change the conjugate, which is why `inverse` divides by the length.
   let doubled = Quat::new(q.x * 2.0, q.y * 2.0, q.z * 2.0, q.w * 2.0)
-  assert_true((doubled * doubled.inverse().unwrap()).approx(Quat::identity(), eps=1.0e-5))
+  assert_true(
+    (doubled * doubled.inverse().unwrap()).approx(Quat::identity(), eps=1.0e-5),
+  )
   assert_true(doubled.normalize().approx(q))
 }
 
@@ -98,7 +102,9 @@ test "rotating the axis and the angle out of a quaternion" {
 ///|
 test "a quaternion and a matrix say the same thing" {
   let q = Quat::from_axis_angle(Vec3::new(2.0, -1.0, 0.5), 1.1)
-  assert_true(q.to_mat3().approx(Mat3::from_axis_angle(Vec3::new(2.0, -1.0, 0.5), 1.1)))
+  assert_true(
+    q.to_mat3().approx(Mat3::from_axis_angle(Vec3::new(2.0, -1.0, 0.5), 1.1)),
+  )
   assert_true(Mat4::from_quat(q).approx(q.to_mat4()))
   // The way back, from the matrix to the quaternion.
   let back = Quat::from_mat3(q.to_mat3())
@@ -124,7 +130,18 @@ test "a quaternion and a matrix say the same thing" {
 ///|
 test "every axis order produces a rotation that carries its own angles" {
   let orders : Array[EulerOrder] = [
-    Xyz, Xzy, Yxz, Yzx, Zxy, Zyx, Xyx, Xzx, Yxy, Yzy, Zxz, Zyz,
+    Xyz,
+    Xzy,
+    Yxz,
+    Yzx,
+    Zxy,
+    Zyx,
+    Xyx,
+    Xzx,
+    Yxy,
+    Yzy,
+    Zxz,
+    Zyz,
   ]
   let angle_sets : Array[(Double, Double, Double)] = [
     (0.0, 0.0, 0.0),
@@ -233,14 +250,23 @@ test "the shortest rotation between two directions" {
   )
   assert_true(across.rotate(Vec3::unit_x()).approx(Vec3::unit_z()))
   // The same direction is no rotation at all.
-  assert_true(Quat::from_rotation_arc(Vec3::unit_x(), Vec3::unit_x()).approx(Quat::identity()))
+  assert_true(
+    Quat::from_rotation_arc(Vec3::unit_x(), Vec3::unit_x()).approx(
+      Quat::identity(),
+    ),
+  )
   // Opposed directions still have *a* rotation, a half turn about an axis
   // perpendicular to both.
   let opposite = Quat::from_rotation_arc(Vec3::unit_x(), -Vec3::unit_x())
-  assert_true(opposite.rotate(Vec3::unit_x()).approx(-Vec3::unit_x(), eps=1.0e-5))
+  assert_true(
+    opposite.rotate(Vec3::unit_x()).approx(-Vec3::unit_x(), eps=1.0e-5),
+  )
   assert_true(approx(opposite.to_axis_angle().1, pi, eps=1.0e-5))
   // A zero vector has no direction to turn.
-  assert_eq(Quat::from_rotation_arc(Vec3::zero(), Vec3::unit_y()), Quat::identity())
+  assert_eq(
+    Quat::from_rotation_arc(Vec3::zero(), Vec3::unit_y()),
+    Quat::identity(),
+  )
 }
 
 ///|
@@ -250,17 +276,23 @@ test "slerp turns at a steady rate" {
   assert_true(start.slerp(end, 0.0).approx(start))
   assert_true(start.slerp(end, 1.0).approx(end))
   assert_true(
-    start.slerp(end, 0.5).approx(Quat::from_axis_angle(Vec3::unit_z(), quarter_pi)),
+    start
+    .slerp(end, 0.5)
+    .approx(Quat::from_axis_angle(Vec3::unit_z(), quarter_pi)),
   )
   // A quarter of the way is a quarter of the turn.
   let at_quarter = start.slerp(end, 0.25)
-  assert_true(approx(at_quarter.to_axis_angle().1, quarter_pi / 2.0, eps=1.0e-5))
+  assert_true(
+    approx(at_quarter.to_axis_angle().1, quarter_pi / 2.0, eps=1.0e-5),
+  )
   // The same rotation written with the opposite sign is still the same rotation,
   // and the interpolation takes the short way round rather than the long one.
   let negated = Quat::new(-end.x, -end.y, -end.z, -end.w)
   assert_true(negated.approx(end))
   assert_true(
-    start.slerp(negated, 0.5).approx(Quat::from_axis_angle(Vec3::unit_z(), quarter_pi)),
+    start
+    .slerp(negated, 0.5)
+    .approx(Quat::from_axis_angle(Vec3::unit_z(), quarter_pi)),
   )
   // Between a rotation and itself there is nothing to interpolate.
   assert_true(end.slerp(end, 0.5).approx(end))
@@ -276,7 +308,10 @@ test "nlerp walks the straight line and lands on the sphere" {
   let half_way = start.nlerp(end, 0.5)
   assert_true(approx(half_way.length(), 1.0, eps=1.0e-5))
   assert_true(
-    half_way.approx(Quat::from_axis_angle(Vec3::unit_z(), quarter_pi), eps=1.0e-2),
+    half_way.approx(
+      Quat::from_axis_angle(Vec3::unit_z(), quarter_pi),
+      eps=1.0e-2,
+    ),
   )
   // The zero quaternion has no direction on the sphere; normalization falls
   // back to the identity rather than to a division by zero.
@@ -304,7 +339,9 @@ test "reading by axis and reading in order are the same for three axes" {
     let from_turns = Quat::from_euler_turns(order, in_order)
     assert_true(from_vector.approx(from_turns, eps=1.0e-5))
     // And the vector that comes back says the same thing.
-    assert_true(from_vector.to_euler(order).approx(Vec3::new(x, y, z), eps=1.0e-5))
+    assert_true(
+      from_vector.to_euler(order).approx(Vec3::new(x, y, z), eps=1.0e-5),
+    )
   }
 }
 

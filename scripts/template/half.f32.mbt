@@ -21,10 +21,11 @@
 ///
 /// Fixed at sixteen bits, this type has no double-precision counterpart; it
 /// lives only in the single-precision package.
+#derive(Eq)
 pub struct Half {
   /// The sixteen bits, sign, exponent and fraction, in that order.
   bits : UInt16
-} derive(Eq)
+}
 
 ///|
 pub extend Half with Eq::{equal, not_equal}

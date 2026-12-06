@@ -218,9 +218,9 @@ let m = @moonmath.Mat4::from_trs(
 )
 // One, scaled by two, then moved one along x.
 assert_true(
-m.transform_point(@moonmath.Vec3::one()).approx(
-@moonmath.Vec3::new(3.0, 2.0, 2.0),
-),
+m
+.transform_point(@moonmath.Vec3::one())
+.approx(@moonmath.Vec3::new(3.0, 2.0, 2.0)),
 )
 }</code></pre></div></div></article><article class="entry" id="mat4-frustum"><h3>frustum</h3><div class="decl">pub fn Mat4::frustum(Float, Float, Float, Float, Float, Float) -&gt; Self</div><div class="gloss"><p>A perspective projection from an explicit frustum with the depth range <code>0..1</code>.</p>
 <p>The rectangle on the near plane becomes the full clip volume, so the six numbers are all a camera needs: <code>left</code> and <code>bottom</code> are negative, <code>right</code> and <code>top</code> positive for a centred view, and offsetting them is what a lens shift does.</p></div></article><article class="entry" id="mat4-frustum_gl"><h3>frustum_gl</h3><div class="decl">pub fn Mat4::frustum_gl(Float, Float, Float, Float, Float, Float) -&gt; Self</div><div class="gloss"><p>A perspective projection from an explicit frustum with the depth range <code>-1..1</code>.</p></div></article><article class="entry" id="mat4-get"><h3>get</h3><div class="decl">pub fn Mat4::get(Self, Int32, Int32) -&gt; Float</div><div class="gloss"><p>The element at <code>row</code> and <code>column</code>, both counted from zero.</p></div></article><article class="entry" id="mat4-identity"><h3>identity</h3><div class="decl">pub fn Mat4::identity() -&gt; Self</div><div class="gloss"><p>The identity: the matrix that changes nothing.</p></div></article><article class="entry" id="mat4-inverse"><h3>inverse</h3><div class="decl">pub fn Mat4::inverse(Self) -&gt; Self?</div><div class="gloss"><p>The matrix that undoes this one, or <code>None</code> when there is none.</p>
@@ -230,9 +230,7 @@ m.transform_point(@moonmath.Vec3::one()).approx(
 <p>Right-handed, so the camera looks down -z and <code>near</code> and <code>far</code> are distances in front of it, both positive. A box with <code>left == right</code>, <code>bottom == top</code> or <code>near == far</code> has no volume to map and gives the identity.</p></div></article><article class="entry" id="mat4-orthographic_gl"><h3>orthographic_gl</h3><div class="decl">pub fn Mat4::orthographic_gl(Float, Float, Float, Float, Float, Float) -&gt; Self</div><div class="gloss"><p>An orthographic projection with the depth range <code>-1..1</code>.</p></div></article><article class="entry" id="mat4-perspective"><h3>perspective</h3><div class="decl">pub fn Mat4::perspective(Float, Float, Float, Float) -&gt; Self</div><div class="gloss"><p>A perspective projection with the depth range <code>0..1</code>: the near plane maps to zero and the far plane to one, which is what WebGPU clips against.</p>
 <p><code>fov_y</code> is the vertical field of view in radians and <code>aspect</code> the width divided by the height. Right-handed: the camera looks down -z, so <code>near</code> and <code>far</code> are distances in front of it, both positive.</p>
 <div class="slip"><div class="slip-head"><span class="label">mbt check</span><span class="spacer"></span></div><pre><code>test {
-let m = @moonmath.Mat4::perspective(
-@moonmath.half_pi, 1.0, 0.1, 100.0,
-)
+let m = @moonmath.Mat4::perspective(@moonmath.half_pi, 1.0, 0.1, 100.0)
 // The near plane lands on depth 0 and the far plane on depth 1.
 let near = m.mul_vec4(@moonmath.Vec4::new(0.0, 0.0, -0.1, 1.0))
 assert_true(@moonmath.approx(near.z / near.w, 0.0))
@@ -255,7 +253,8 @@ assert_true(@moonmath.approx(far.z / far.w, 1.0))
 <p><code>axis</code> is normalized first; a zero axis has no direction to turn about and gives the identity.</p>
 <div class="slip"><div class="slip-head"><span class="label">mbt check</span><span class="spacer"></span></div><pre><code>test {
 let quarter = @moonmath.Quat::from_axis_angle(
-@moonmath.Vec3::unit_z(), @moonmath.half_pi,
+@moonmath.Vec3::unit_z(),
+@moonmath.half_pi,
 )
 assert_true(
 quarter.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()),
@@ -266,18 +265,24 @@ quarter.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()),
 <div class="slip"><div class="slip-head"><span class="label">mbt check</span><span class="spacer"></span></div><pre><code>test {
 // Zyx turns about z first, so the third component is the first turn.
 let turn = @moonmath.Quat::from_euler(
-@moonmath.EulerOrder::Zyx, @moonmath.Vec3::new(0.0, 0.0, @moonmath.half_pi),
+@moonmath.EulerOrder::Zyx,
+@moonmath.Vec3::new(0.0, 0.0, @moonmath.half_pi),
 )
-assert_true(turn.rotate(@moonmath.Vec3::unit_y()).approx(-@moonmath.Vec3::unit_x()))
+assert_true(
+turn.rotate(@moonmath.Vec3::unit_y()).approx(-@moonmath.Vec3::unit_x()),
+)
 }</code></pre></div></div></article><article class="entry" id="quat-from_euler_turns"><h3>from_euler_turns</h3><div class="decl">pub fn Quat::from_euler_turns(EulerOrder, Turns) -&gt; Self</div><div class="gloss"><p>The rotation the three turns describe, in the order the order names them.</p>
 <p>The general form: it takes the first turn, the second and the third however many axes they use, so it covers all twelve orders. For the six that name three different axes it is the same rotation <code>from_euler</code> builds from a vector, with the turns already in order.</p></div></article><article class="entry" id="quat-from_mat3"><h3>from_mat3</h3><div class="decl">pub fn Quat::from_mat3(Mat3) -&gt; Self</div><div class="gloss"><p>The rotation the matrix holds, for a matrix that is a rotation.</p>
 <p>A matrix with a scale in it gives the rotation underneath only when the scale is uniform; one that is not a rotation at all gives the nearest unit quaternion to its columns, which is still a usable answer for a matrix that drifted.</p></div></article><article class="entry" id="quat-from_mat4"><h3>from_mat4</h3><div class="decl">pub fn Quat::from_mat4(Mat4) -&gt; Self</div><div class="gloss"><p>The rotation the 4×4 matrix holds, read from its upper-left block.</p></div></article><article class="entry" id="quat-from_rotation_arc"><h3>from_rotation_arc</h3><div class="decl">pub fn Quat::from_rotation_arc(Vec3, Vec3) -&gt; Self</div><div class="gloss"><p>The shortest rotation that turns <code>from</code> towards <code>to</code>, for two directions.</p>
 <p>The pair need not be normalized and need not be perpendicular to anything: the rotation takes the direction of <code>from</code> to the direction of <code>to</code> and leaves the plane they span alone. Opposed directions have no single shortest rotation — every half turn about a perpendicular axis works — and one is picked. A zero vector has no direction to turn and gives the identity.</p>
 <div class="slip"><div class="slip-head"><span class="label">mbt check</span><span class="spacer"></span></div><pre><code>test {
 let turn = @moonmath.Quat::from_rotation_arc(
-@moonmath.Vec3::unit_x(), @moonmath.Vec3::unit_y(),
+@moonmath.Vec3::unit_x(),
+@moonmath.Vec3::unit_y(),
 )
-assert_true(turn.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()))
+assert_true(
+turn.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()),
+)
 }</code></pre></div></div></article><article class="entry" id="quat-identity"><h3>identity</h3><div class="decl">pub fn Quat::identity() -&gt; Self</div><div class="gloss"><p>The rotation that changes nothing.</p></div></article><article class="entry" id="quat-inverse"><h3>inverse</h3><div class="decl">pub fn Quat::inverse(Self) -&gt; Self?</div><div class="gloss"><p>The rotation run backwards: the quaternion that undoes this one.</p>
 <p>For a unit quaternion this is the conjugate; for any other it is the conjugate divided by the squared length, so that <code>q * q.inverse()</code> is the identity. <code>None</code> for the zero quaternion, which represents no rotation and has no inverse.</p></div></article><article class="entry" id="quat-is_finite"><h3>is_finite</h3><div class="decl">pub fn Quat::is_finite(Self) -&gt; Bool</div><div class="gloss"><p>Whether every component is finite.</p></div></article><article class="entry" id="quat-length"><h3>length</h3><div class="decl">pub fn Quat::length(Self) -&gt; Float</div><div class="gloss"><p>The length of the quaternion as a four-component vector: one for a rotation.</p></div></article><article class="entry" id="quat-length_squared"><h3>length_squared</h3><div class="decl">pub fn Quat::length_squared(Self) -&gt; Float</div><div class="gloss"><p>The square of the length.</p></div></article><article class="entry" id="quat-new"><h3>new</h3><div class="decl">pub fn Quat::new(Float, Float, Float, Float) -&gt; Self</div><div class="gloss"><p>The quaternion from its four components, in the order <code>(x, y, z, w)</code>.</p></div></article><article class="entry" id="quat-nlerp"><h3>nlerp</h3><div class="decl">pub fn Quat::nlerp(Self, Self, Float) -&gt; Self</div><div class="gloss"><p>The rotation a fraction of the way from <code>self</code> to <code>other</code> along the straight line, normalized back onto the sphere.</p>
 <p>Cheaper than <code>slerp</code> and close to it for small angles; the rate is not quite constant, which a long animation would show.</p></div></article><article class="entry" id="quat-normalize"><h3>normalize</h3><div class="decl">pub fn Quat::normalize(Self) -&gt; Self</div><div class="gloss"><p>The quaternion scaled to length one, or the identity if it is zero.</p>
@@ -289,7 +294,8 @@ assert_true(turn.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y(
 <p>The inverse of <code>from_euler</code>, and read the same way: the component of an axis is the turn about it, wherever in the order it comes. Aborts for the six orders that turn about one axis twice, whose two turns cannot both be written into one component; <code>to_euler_turns</code> returns them in order instead.</p>
 <div class="slip"><div class="slip-head"><span class="label">mbt check</span><span class="spacer"></span></div><pre><code>test {
 let turn = @moonmath.Quat::from_axis_angle(
-@moonmath.Vec3::unit_x(), @moonmath.quarter_pi,
+@moonmath.Vec3::unit_x(),
+@moonmath.quarter_pi,
 )
 let angles = turn.to_euler(@moonmath.EulerOrder::Yxz)
 assert_true(@moonmath.approx(angles.x, @moonmath.quarter_pi))

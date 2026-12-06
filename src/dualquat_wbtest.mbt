@@ -47,13 +47,18 @@ test "a motion is the matrix its halves describe" {
     Mat4::from_quat(motion.rotation())
   assert_true(motion.to_mat4().approx(expected))
   // A point is turned and then moved; a direction is only turned.
-  for point in [
-    Vec3::zero(),
-    Vec3::new(0.25, -3.0, 1.5),
-    Vec3::new(-1.0, 2.0, 0.0),
-  ] {
-    assert_true(motion.transform_point(point).approx(expected.transform_point(point)))
-    assert_true(motion.transform_vector(point).approx(motion.rotation().rotate(point)))
+  for
+    point in [
+      Vec3::zero(),
+      Vec3::new(0.25, -3.0, 1.5),
+      Vec3::new(-1.0, 2.0, 0.0),
+    ] {
+    assert_true(
+      motion.transform_point(point).approx(expected.transform_point(point)),
+    )
+    assert_true(
+      motion.transform_vector(point).approx(motion.rotation().rotate(point)),
+    )
   }
 }
 
@@ -64,11 +69,13 @@ test "two motions compose the way their matrices do" {
   let point = Vec3::new(0.4, 0.2, -1.0)
   // `a * b` applies `b` first, as a matrix product does.
   assert_true(
-    (first * second).transform_point(point).approx(
-      first.transform_point(second.transform_point(point)),
-    ),
+    (first * second)
+    .transform_point(point)
+    .approx(first.transform_point(second.transform_point(point))),
   )
-  assert_true((first * second).to_mat4().approx(first.to_mat4() * second.to_mat4()))
+  assert_true(
+    (first * second).to_mat4().approx(first.to_mat4() * second.to_mat4()),
+  )
   // The identity is the unit of the product.
   assert_true((first * DualQuat::identity()).approx(first))
   assert_true((DualQuat::identity() * first).approx(first))
@@ -78,8 +85,11 @@ test "two motions compose the way their matrices do" {
 test "a motion has an inverse, and only a motion does" {
   let motion = sample_motion()
   let back = motion.inverse().unwrap()
-  for point in [Vec3::zero(), Vec3::new(1.0, 2.0, 3.0), Vec3::new(-2.0, 0.5, 4.0)] {
-    assert_true(back.transform_point(motion.transform_point(point)).approx(point))
+  for
+    point in [Vec3::zero(), Vec3::new(1.0, 2.0, 3.0), Vec3::new(-2.0, 0.5, 4.0)] {
+    assert_true(
+      back.transform_point(motion.transform_point(point)).approx(point),
+    )
   }
   assert_true((motion * back).approx(DualQuat::identity()))
   assert_true((motion * back).to_mat4().approx(Mat4::identity()))
@@ -95,11 +105,19 @@ test "a motion has an inverse, and only a motion does" {
 test "a weighted sum of motions is a motion once it is normalized" {
   let motion = sample_motion()
   // The same motion twice is that motion, not half of it.
-  assert_true((motion.scale(0.5) + motion.scale(0.5)).normalize().approx(motion))
+  assert_true(
+    (motion.scale(0.5) + motion.scale(0.5)).normalize().approx(motion),
+  )
   // Two placements that share a rotation blend to the point between them.
   let turn = Quat::from_axis_angle(Vec3::unit_y(), 1.1)
-  let left = DualQuat::from_rotation_translation(turn, Vec3::new(-2.0, 0.0, 0.0))
-  let right = DualQuat::from_rotation_translation(turn, Vec3::new(2.0, 0.0, 0.0))
+  let left = DualQuat::from_rotation_translation(
+    turn,
+    Vec3::new(-2.0, 0.0, 0.0),
+  )
+  let right = DualQuat::from_rotation_translation(
+    turn,
+    Vec3::new(2.0, 0.0, 0.0),
+  )
   let middle = (left.scale(0.5) + right.scale(0.5)).normalize()
   assert_true(middle.rotation().approx(turn))
   assert_eq(middle.translation(), Vec3::zero())
@@ -122,11 +140,13 @@ test "a blend takes the shortest arc between two placements" {
   assert_true(first.slerp(second, 0.0).approx(first))
   assert_true(first.slerp(second, 1.0).approx(second))
   let half = first.slerp(second, 0.5)
-  assert_true(half.rotation().approx(first.rotation().slerp(second.rotation(), 0.5)))
   assert_true(
-    half.translation().approx(
-      first.translation().lerp(second.translation(), 0.5),
-    ),
+    half.rotation().approx(first.rotation().slerp(second.rotation(), 0.5)),
+  )
+  assert_true(
+    half
+    .translation()
+    .approx(first.translation().lerp(second.translation(), 0.5)),
   )
   assert_true(approx(half.rotation().length(), 1.0))
   // The sign between two rotations is not a difference: the negated placement
@@ -153,7 +173,9 @@ test "a matrix that scales is not a motion" {
   )
   assert_eq(DualQuat::from_mat4(Shear::new(0.3, 0.0, 0.0).to_mat4()), None)
   // A motion with no rotation is still a motion.
-  let moved = DualQuat::from_mat4(Mat4::from_translation(Vec3::new(0.0, 5.0, 0.0)))
+  let moved = DualQuat::from_mat4(
+    Mat4::from_translation(Vec3::new(0.0, 5.0, 0.0)),
+  )
   assert_true(moved.unwrap().translation().approx(Vec3::new(0.0, 5.0, 0.0)))
 }
 
@@ -180,7 +202,10 @@ test "the sign between two motions is not a difference, and the halves are check
   assert_true(motion.approx(motion))
   assert_true(motion.is_finite())
   let nan : Float = 0.0 / 0.0
-  let broken : DualQuat = DualQuat::new(Quat::identity(), Quat::new(nan, 0.0, 0.0, 0.0))
+  let broken : DualQuat = DualQuat::new(
+    Quat::identity(),
+    Quat::new(nan, 0.0, 0.0, 0.0),
+  )
   assert_false(broken.is_finite())
 }
 

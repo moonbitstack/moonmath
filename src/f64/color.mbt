@@ -107,7 +107,7 @@ pub fn Color3::approx(self : Color3, other : Color3, eps? : Double) -> Bool {
 
 ///|
 pub impl Add for Color3 with fn add(self, other) {
-  { r: self.r + other.r, g: self.g + other.g, b: self.b + other.b }
+  { r: self.r + other.r, g: self.g + other.g, b: self.b + other.b, }
 }
 
 ///|
@@ -115,7 +115,7 @@ pub extend Color3 with Add::{add}
 
 ///|
 pub impl Sub for Color3 with fn sub(self, other) {
-  { r: self.r - other.r, g: self.g - other.g, b: self.b - other.b }
+  { r: self.r - other.r, g: self.g - other.g, b: self.b - other.b, }
 }
 
 ///|
@@ -123,7 +123,7 @@ pub extend Color3 with Sub::{sub}
 
 ///|
 pub impl Mul for Color3 with fn mul(self, other) {
-  { r: self.r * other.r, g: self.g * other.g, b: self.b * other.b }
+  { r: self.r * other.r, g: self.g * other.g, b: self.b * other.b, }
 }
 
 ///|
@@ -131,7 +131,7 @@ pub extend Color3 with Mul::{mul}
 
 ///|
 pub impl Div for Color3 with fn div(self, other) {
-  { r: self.r / other.r, g: self.g / other.g, b: self.b / other.b }
+  { r: self.r / other.r, g: self.g / other.g, b: self.b / other.b, }
 }
 
 ///|
@@ -139,7 +139,7 @@ pub extend Color3 with Div::{div}
 
 ///|
 pub impl Neg for Color3 with fn neg(self) {
-  { r: -self.r, g: -self.g, b: -self.b }
+  { r: -self.r, g: -self.g, b: -self.b, }
 }
 
 ///|
@@ -181,7 +181,7 @@ pub fn rgb_to_hsv(color : Color3) -> Color3 {
   let mut hue : Double = if span == 0.0 {
     0.0
   } else if highest == color.r {
-    ((color.g - color.b) / span) / six
+    (color.g - color.b) / span / six
   } else if highest == color.g {
     ((color.b - color.r) / span + 2.0) / six
   } else {
@@ -190,7 +190,7 @@ pub fn rgb_to_hsv(color : Color3) -> Color3 {
   if hue < 0.0 {
     hue = hue + 1.0
   }
-  { r: hue, g: saturation, b: highest }
+  { r: hue, g: saturation, b: highest, }
 }
 
 ///|
@@ -208,12 +208,12 @@ pub fn hsv_to_rgb(hsv : Color3) -> Color3 {
   let falling : Double = value * (1.0 - saturation * fraction)
   let rising : Double = value * (1.0 - saturation * (1.0 - fraction))
   match sector.to_int() {
-    0 => { r: value, g: rising, b: low }
-    1 => { r: falling, g: value, b: low }
-    2 => { r: low, g: value, b: rising }
-    3 => { r: low, g: falling, b: value }
-    4 => { r: rising, g: low, b: value }
-    _ => { r: value, g: low, b: falling }
+    0 => { r: value, g: rising, b: low, }
+    1 => { r: falling, g: value, b: low, }
+    2 => { r: low, g: value, b: rising, }
+    3 => { r: low, g: falling, b: value, }
+    4 => { r: rising, g: low, b: value, }
+    _ => { r: value, g: low, b: falling, }
   }
 }
 
@@ -379,7 +379,7 @@ pub extend Color4 with Div::{div}
 
 ///|
 pub impl Neg for Color4 with fn neg(self) {
-  { r: -self.r, g: -self.g, b: -self.b, a: -self.a }
+  { r: -self.r, g: -self.g, b: -self.b, a: -self.a, }
 }
 
 ///|

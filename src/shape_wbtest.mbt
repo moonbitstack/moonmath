@@ -79,7 +79,9 @@ test "a rectangle and a box describe the same points" {
   assert_true(box.min.approx(Vec2::new(1.0, 2.0)))
   assert_true(box.max.approx(Vec2::new(4.0, 6.0)))
   assert_true(box.to_rect().approx(rect))
-  assert_true(rect.translate(Vec2::new(1.0, 1.0)).min().approx(Vec2::new(2.0, 3.0)))
+  assert_true(
+    rect.translate(Vec2::new(1.0, 1.0)).min().approx(Vec2::new(2.0, 3.0)),
+  )
 }
 
 ///|
@@ -102,7 +104,10 @@ test "a box around some points, and one around nothing" {
 
 ///|
 test "a box grows, shrinks and answers questions about itself" {
-  let box = Aabb2::from_center_half_extents(Vec2::new(1.0, 1.0), Vec2::new(2.0, 3.0))
+  let box = Aabb2::from_center_half_extents(
+    Vec2::new(1.0, 1.0),
+    Vec2::new(2.0, 3.0),
+  )
   assert_true(box.min.approx(Vec2::new(-1.0, -2.0)))
   assert_true(box.max.approx(Vec2::new(3.0, 4.0)))
   assert_true(box.center().approx(Vec2::new(1.0, 1.0)))
@@ -148,9 +153,15 @@ test "a ray in the plane meets boxes and circles" {
   // From inside, the surface it meets is the one on the way out.
   let from_inside = Ray2::new(Vec2::splat(1.0), Vec2::unit_x())
   assert_true(approx(from_inside.intersect_aabb(box).unwrap(), 1.0))
-  assert_eq(Ray2::new(Vec2::new(-1.0, 3.0), Vec2::unit_x()).intersect_aabb(box), None)
+  assert_eq(
+    Ray2::new(Vec2::new(-1.0, 3.0), Vec2::unit_x()).intersect_aabb(box),
+    None,
+  )
   // A ray running along a face it is outside of never enters.
-  assert_eq(Ray2::new(Vec2::new(3.0, -1.0), Vec2::unit_y()).intersect_aabb(box), None)
+  assert_eq(
+    Ray2::new(Vec2::new(3.0, -1.0), Vec2::unit_y()).intersect_aabb(box),
+    None,
+  )
   // The interval says where it is inside, which can start behind the origin.
   let inside_interval = from_inside.intersect_aabb_interval(box).unwrap()
   // The point was inside before the ray started, so the stretch starts behind
@@ -160,10 +171,25 @@ test "a ray in the plane meets boxes and circles" {
   // The same against the rectangle that covers the box.
   assert_true(approx(from_outside.intersect_rect(box.to_rect()).unwrap(), 1.0))
   let through_centre = Ray2::new(Vec2::new(-2.0, 0.0), Vec2::unit_x())
-  assert_true(approx(through_centre.intersect_circle(Vec2::zero(), 0.5).unwrap(), 1.5))
+  assert_true(
+    approx(through_centre.intersect_circle(Vec2::zero(), 0.5).unwrap(), 1.5),
+  )
   // A ray that starts inside a circle leaves it on the far side.
-  assert_true(approx(Ray2::new(Vec2::zero(), Vec2::unit_x()).intersect_circle(Vec2::zero(), 0.5).unwrap(), 0.5))
-  assert_eq(Ray2::new(Vec2::new(-1.0, 3.0), Vec2::unit_x()).intersect_circle(Vec2::zero(), 0.5), None)
+  assert_true(
+    approx(
+      Ray2::new(Vec2::zero(), Vec2::unit_x())
+      .intersect_circle(Vec2::zero(), 0.5)
+      .unwrap(),
+      0.5,
+    ),
+  )
+  assert_eq(
+    Ray2::new(Vec2::new(-1.0, 3.0), Vec2::unit_x()).intersect_circle(
+      Vec2::zero(),
+      0.5,
+    ),
+    None,
+  )
 }
 
 ///|
@@ -175,29 +201,63 @@ test "a ray in space meets boxes, spheres, planes and triangles" {
   // From inside the box, the exit.
   let from_inside = Ray3::new(Vec3::zero(), Vec3::unit_z())
   assert_true(approx(from_inside.intersect_aabb(box).unwrap(), 1.0))
-  assert_eq(Ray3::new(Vec3::new(0.0, 2.0, 5.0), -Vec3::unit_z()).intersect_aabb(box), None)
+  assert_eq(
+    Ray3::new(Vec3::new(0.0, 2.0, 5.0), -Vec3::unit_z()).intersect_aabb(box),
+    None,
+  )
   let interval = down.intersect_aabb_interval(box).unwrap()
   assert_true(approx(interval.0, 4.0))
   assert_true(approx(interval.1, 6.0))
 
   let sphere = Sphere::new(Vec3::zero(), 1.0)
   assert_true(approx(down.intersect_sphere(sphere).unwrap(), 4.0))
-  assert_true(approx(Ray3::new(Vec3::zero(), Vec3::unit_x()).intersect_sphere(sphere).unwrap(), 1.0))
-  assert_eq(Ray3::new(Vec3::new(2.0, 0.0, 5.0), -Vec3::unit_z()).intersect_sphere(sphere), None)
+  assert_true(
+    approx(
+      Ray3::new(Vec3::zero(), Vec3::unit_x()).intersect_sphere(sphere).unwrap(),
+      1.0,
+    ),
+  )
+  assert_eq(
+    Ray3::new(Vec3::new(2.0, 0.0, 5.0), -Vec3::unit_z()).intersect_sphere(
+      sphere,
+    ),
+    None,
+  )
 
   let ground = Plane::new(Vec3::unit_z(), 0.0)
   assert_true(approx(down.intersect_plane(ground).unwrap(), 5.0))
-  assert_eq(Ray3::new(Vec3::new(0.0, 0.0, 5.0), Vec3::unit_x()).intersect_plane(ground), None)
+  assert_eq(
+    Ray3::new(Vec3::new(0.0, 0.0, 5.0), Vec3::unit_x()).intersect_plane(ground),
+    None,
+  )
   // Behind the origin is not an intersection.
-  assert_eq(Ray3::new(Vec3::new(0.0, 0.0, 5.0), Vec3::unit_z()).intersect_plane(ground), None)
+  assert_eq(
+    Ray3::new(Vec3::new(0.0, 0.0, 5.0), Vec3::unit_z()).intersect_plane(ground),
+    None,
+  )
 
   let triangle = Triangle::new(Vec3::zero(), Vec3::unit_x(), Vec3::unit_y())
   assert_true(approx(down.intersect_triangle(triangle).unwrap(), 5.0))
   assert_true(approx(triangle.intersect_ray(down).unwrap(), 5.0))
   // Outside the triangle, behind it, and parallel to it.
-  assert_eq(Ray3::new(Vec3::new(2.0, 2.0, 5.0), -Vec3::unit_z()).intersect_triangle(triangle), None)
-  assert_eq(Ray3::new(Vec3::new(0.2, 0.2, -5.0), -Vec3::unit_z()).intersect_triangle(triangle), None)
-  assert_eq(Ray3::new(Vec3::new(0.2, 0.2, 1.0), Vec3::unit_x()).intersect_triangle(triangle), None)
+  assert_eq(
+    Ray3::new(Vec3::new(2.0, 2.0, 5.0), -Vec3::unit_z()).intersect_triangle(
+      triangle,
+    ),
+    None,
+  )
+  assert_eq(
+    Ray3::new(Vec3::new(0.2, 0.2, -5.0), -Vec3::unit_z()).intersect_triangle(
+      triangle,
+    ),
+    None,
+  )
+  assert_eq(
+    Ray3::new(Vec3::new(0.2, 0.2, 1.0), Vec3::unit_x()).intersect_triangle(
+      triangle,
+    ),
+    None,
+  )
 }
 
 ///|
@@ -207,16 +267,23 @@ test "a plane measures distance, projects, and meets rays" {
   assert_eq(ground.distance, 0.0)
   assert_eq(ground.signed_distance(Vec3::new(0.0, 0.0, 2.0)), 2.0)
   assert_eq(ground.signed_distance(Vec3::new(0.0, 0.0, -2.0)), -2.0)
-  assert_true(ground.project(Vec3::new(1.0, 2.0, 3.0)).approx(Vec3::new(1.0, 2.0, 0.0)))
+  assert_true(
+    ground.project(Vec3::new(1.0, 2.0, 3.0)).approx(Vec3::new(1.0, 2.0, 0.0)),
+  )
   assert_true(ground.flip().normal.approx(-Vec3::unit_z()))
   assert_eq(ground.flip().signed_distance(Vec3::new(0.0, 0.0, 2.0)), -2.0)
   // The normal is normalized and the distance scaled with it.
   let high = Plane::new(Vec3::new(0.0, 0.0, 2.0), 4.0)
   assert_true(high.normal.approx(Vec3::unit_z()))
   assert_true(approx(high.distance, 2.0))
-  assert_true(Plane::from_point_normal(Vec3::new(0.0, 0.0, 3.0), Vec3::zero()) == None)
+  assert_true(
+    Plane::from_point_normal(Vec3::new(0.0, 0.0, 3.0), Vec3::zero()) == None,
+  )
   // Three collinear points name no plane.
-  assert_eq(Plane::from_points(Vec3::zero(), Vec3::unit_x(), Vec3::new(2.0, 0.0, 0.0)), None)
+  assert_eq(
+    Plane::from_points(Vec3::zero(), Vec3::unit_x(), Vec3::new(2.0, 0.0, 0.0)),
+    None,
+  )
 }
 
 ///|
@@ -232,8 +299,12 @@ test "a sphere contains, meets and measures" {
   assert_false(sphere.contains_point(Vec3::new(2.0, 2.0, 0.0)))
   assert_true(approx(sphere.surface_area(), 16.0 * pi, eps=1.0e-4))
   assert_true(approx(sphere.volume(), 32.0 * pi / 3.0, eps=1.0e-4))
-  assert_true(sphere.intersects_sphere(Sphere::new(Vec3::new(3.5, 0.0, 0.0), 2.0)))
-  assert_false(sphere.intersects_sphere(Sphere::new(Vec3::new(4.5, 0.0, 0.0), 2.0)))
+  assert_true(
+    sphere.intersects_sphere(Sphere::new(Vec3::new(3.5, 0.0, 0.0), 2.0)),
+  )
+  assert_false(
+    sphere.intersects_sphere(Sphere::new(Vec3::new(4.5, 0.0, 0.0), 2.0)),
+  )
   // A box near the corner of the sphere: the closest point is the corner, not
   // the centre, which is the case that a centre-only test gets wrong.
   let corner = Aabb3::new(Vec3::splat(1.0), Vec3::splat(2.0))
@@ -251,15 +322,27 @@ test "a triangle has a normal, an area and weights" {
   assert_true(weights.approx(Vec3::new(0.5, 0.25, 0.25)))
   // A point off the plane is weighted as if it were dropped onto it.
   assert_true(
-    triangle.barycentric(Vec3::new(0.25, 0.25, 7.0)).unwrap().approx(
-      Vec3::new(0.5, 0.25, 0.25),
-    ),
+    triangle
+    .barycentric(Vec3::new(0.25, 0.25, 7.0))
+    .unwrap()
+    .approx(Vec3::new(0.5, 0.25, 0.25)),
   )
   // The corners weigh one, one at a time.
-  assert_true(triangle.barycentric(Vec3::zero()).unwrap().approx(Vec3::new(1.0, 0.0, 0.0)))
-  assert_true(triangle.barycentric(Vec3::unit_x()).unwrap().approx(Vec3::new(0.0, 1.0, 0.0)))
+  assert_true(
+    triangle.barycentric(Vec3::zero()).unwrap().approx(Vec3::new(1.0, 0.0, 0.0)),
+  )
+  assert_true(
+    triangle
+    .barycentric(Vec3::unit_x())
+    .unwrap()
+    .approx(Vec3::new(0.0, 1.0, 0.0)),
+  )
   // A triangle with no area has no weights.
-  let flat = Triangle::new(Vec3::zero(), Vec3::unit_x(), Vec3::new(3.0, 0.0, 0.0))
+  let flat = Triangle::new(
+    Vec3::zero(),
+    Vec3::unit_x(),
+    Vec3::new(3.0, 0.0, 0.0),
+  )
   assert_eq(flat.barycentric(Vec3::unit_x()), None)
   assert_true(flat.normal().approx(Vec3::zero()))
   // The winding decides which side the normal faces.
@@ -279,22 +362,38 @@ test "a frustum knows what a camera can see" {
   assert_true(frustum.contains_point(Vec3::new(0.9, 0.0, -1.0)))
   assert_false(frustum.contains_point(Vec3::new(1.1, 0.0, -1.0)))
   // A box the near plane cuts through is partly visible.
-  let straddling = Aabb3::new(Vec3::new(-0.2, -0.2, -2.0), Vec3::new(0.2, 0.2, 0.5))
+  let straddling = Aabb3::new(
+    Vec3::new(-0.2, -0.2, -2.0),
+    Vec3::new(0.2, 0.2, 0.5),
+  )
   assert_true(frustum.intersects_aabb(straddling))
   assert_false(frustum.contains_aabb(straddling))
   // A box inside it is wholly visible.
-  let inside = Aabb3::new(Vec3::new(-0.2, -0.2, -2.0), Vec3::new(0.2, 0.2, -1.5))
+  let inside = Aabb3::new(
+    Vec3::new(-0.2, -0.2, -2.0),
+    Vec3::new(0.2, 0.2, -1.5),
+  )
   assert_true(frustum.contains_aabb(inside))
   assert_true(frustum.intersects_aabb(inside))
   // A box behind the camera is invisible, and one behind it is not near enough
   // to matter.
   let behind = Aabb3::new(Vec3::zero(), Vec3::splat(1.0))
   assert_false(frustum.intersects_aabb(behind))
-  assert_false(frustum.contains_sphere(Sphere::new(Vec3::new(0.0, 0.0, 5.0), 1.0)))
-  assert_false(frustum.intersects_sphere(Sphere::new(Vec3::new(0.0, 0.0, 5.0), 1.0)))
-  assert_true(frustum.contains_sphere(Sphere::new(Vec3::new(0.0, 0.0, -5.0), 0.5)))
-  assert_false(frustum.contains_sphere(Sphere::new(Vec3::new(0.0, 0.0, -5.0), 100.0)))
-  assert_true(frustum.intersects_sphere(Sphere::new(Vec3::new(0.0, 0.0, -5.0), 100.0)))
+  assert_false(
+    frustum.contains_sphere(Sphere::new(Vec3::new(0.0, 0.0, 5.0), 1.0)),
+  )
+  assert_false(
+    frustum.intersects_sphere(Sphere::new(Vec3::new(0.0, 0.0, 5.0), 1.0)),
+  )
+  assert_true(
+    frustum.contains_sphere(Sphere::new(Vec3::new(0.0, 0.0, -5.0), 0.5)),
+  )
+  assert_false(
+    frustum.contains_sphere(Sphere::new(Vec3::new(0.0, 0.0, -5.0), 100.0)),
+  )
+  assert_true(
+    frustum.intersects_sphere(Sphere::new(Vec3::new(0.0, 0.0, -5.0), 100.0)),
+  )
 }
 
 ///|

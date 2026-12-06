@@ -13,7 +13,9 @@ test "degrees and radians agree at the quarter turns" {
   assert_true(approx(to_degrees(pi), 180.0))
   assert_true(approx(to_degrees(quarter_pi), 45.0))
   // The round trip lands back where it started for ordinary angles.
-  let degrees_to_try : Array[Double] = [-720.0, -90.0, -0.5, 0.0, 1.0, 33.0, 179.0]
+  let degrees_to_try : Array[Double] = [
+    -720.0, -90.0, -0.5, 0.0, 1.0, 33.0, 179.0,
+  ]
   for degrees in degrees_to_try {
     assert_true(approx(to_degrees(to_radians(degrees)), degrees, eps=1.0e-3))
   }

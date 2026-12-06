@@ -15,12 +15,13 @@
 ///
 /// The convention is the library's: right-handed, column-major, the rotation
 /// applied first and the translation second.
+#derive(Eq)
 pub(all) struct DualQuat {
   /// The rotation.
   real : Quat
   /// Half the translation, turned by the rotation: `0.5 * (t, 0) * real`.
   dual : Quat
-} derive(Eq)
+}
 
 ///|
 pub extend DualQuat with Eq::{equal, not_equal}

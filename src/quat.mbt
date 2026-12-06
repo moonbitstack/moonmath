@@ -15,6 +15,7 @@
 /// them they cover every way to name a rotation by three angles; the choice is
 /// a convention of the file format or the editor that produced the angles, not
 /// of the arithmetic.
+#derive(Eq, Debug)
 pub(all) enum EulerOrder {
   /// Turns about x, then y, then z: the family that locks at a quarter turn of y.
   Xyz
@@ -40,7 +41,7 @@ pub(all) enum EulerOrder {
   Zxz
   /// Turns about z, then y, then z again.
   Zyz
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend EulerOrder with Eq::{equal, not_equal}
@@ -51,7 +52,7 @@ pub extend EulerOrder with Debug::{to_repr}
 ///|
 /// The three axis indices of the order: the first two are distinct, and the
 /// third repeats the first for the orders that turn about two axes only.
-fn EulerOrder::axes(self : EulerOrder) -> (Int, Int, Int) {
+fn EulerOrder::axes(self : EulerOrder) -> (Int32, Int32, Int32) {
   match self {
     Xyz => (0, 1, 2)
     Xzy => (0, 2, 1)
@@ -82,7 +83,7 @@ fn EulerOrder::is_proper(self : EulerOrder) -> Bool {
 /// A turn about the middle axis looks like the opposite turn when the axes are
 /// relabelled through a mirror, so the sign is part of reading angles back out
 /// of a matrix.
-fn cycle_parity(first : Int, second : Int, third : Int) -> Float {
+fn cycle_parity(first : Int32, second : Int32, third : Int32) -> Float {
   if (first + 1) % 3 == second && (second + 1) % 3 == third {
     1.0
   } else {
@@ -107,6 +108,7 @@ fn cycle_parity(first : Int, second : Int, third : Int) -> Float {
 /// is legitimate and only the end result has to be normal. Anything that
 /// composes an arbitrary number of them — `rotate`, `to_mat3`, `slerp` — says
 /// when it assumes unit length.
+#derive(Eq)
 pub(all) struct Quat {
   /// The x part of the axis, scaled by the sine of half the angle.
   x : Float
@@ -116,7 +118,7 @@ pub(all) struct Quat {
   z : Float
   /// The cosine of half the angle.
   w : Float
-} derive(Eq)
+}
 
 ///|
 pub extend Quat with Eq::{equal, not_equal}
@@ -124,13 +126,13 @@ pub extend Quat with Eq::{equal, not_equal}
 ///|
 /// The quaternion from its four components, in the order `(x, y, z, w)`.
 pub fn Quat::new(x : Float, y : Float, z : Float, w : Float) -> Quat {
-  { x, y, z, w }
+  { x, y, z, w, }
 }
 
 ///|
 /// The rotation that changes nothing.
 pub fn Quat::identity() -> Quat {
-  { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }
+  { x: 0.0, y: 0.0, z: 0.0, w: 1.0, }
 }
 
 ///|
@@ -142,7 +144,8 @@ pub fn Quat::identity() -> Quat {
 /// ```mbt check
 /// test {
 ///   let quarter = @moonmath.Quat::from_axis_angle(
-///     @moonmath.Vec3::unit_z(), @moonmath.half_pi,
+///     @moonmath.Vec3::unit_z(),
+///     @moonmath.half_pi,
 ///   )
 ///   assert_true(
 ///     quarter.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()),
@@ -156,7 +159,12 @@ pub fn Quat::from_axis_angle(axis : Vec3, radians : Float) -> Quat {
       let half : Float = 0.5
       let half_angle = radians * half
       let s = @math.sinf(half_angle)
-      { x: axis.x * s, y: axis.y * s, z: axis.z * s, w: @math.cosf(half_angle) }
+      {
+        x: axis.x * s,
+        y: axis.y * s,
+        z: axis.z * s,
+        w: @math.cosf(half_angle),
+      }
     }
   }
 }
@@ -170,6 +178,7 @@ pub fn Quat::from_axis_angle(axis : Vec3, radians : Float) -> Quat {
 /// components are named after axes, and for those six orders the third turn is
 /// not about the third axis; naming the slots after their place in the order
 /// says exactly what they are.
+#derive(Eq)
 pub(all) struct Turns {
   /// The turn about the first axis the order names.
   first : Float
@@ -177,7 +186,7 @@ pub(all) struct Turns {
   second : Float
   /// The turn about the third axis the order names.
   third : Float
-} derive(Eq)
+}
 
 ///|
 pub extend Turns with Eq::{equal, not_equal}
@@ -185,7 +194,7 @@ pub extend Turns with Eq::{equal, not_equal}
 ///|
 /// The three turns, in the order the order names them.
 pub fn Turns::new(first : Float, second : Float, third : Float) -> Turns {
-  { first, second, third }
+  { first, second, third, }
 }
 
 ///|
@@ -197,17 +206,15 @@ pub fn Turns::approx(self : Turns, other : Turns, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Show for Turns with output(self, logger) {
-  logger.write_string(
-    "Turns(\{self.first}, \{self.second}, \{self.third})",
-  )
+pub impl Show for Turns with fn output(self, logger) {
+  logger.write_string("Turns(\{self.first}, \{self.second}, \{self.third})")
 }
 
 ///|
 pub extend Turns with Show::{output, to_string}
 
 ///|
-pub impl Debug for Turns with to_repr(self) {
+pub impl Debug for Turns with fn to_repr(self) {
   @debug.Repr::ctor("Turns", [
     (Some("first"), @debug.Repr::float(self.first)),
     (Some("second"), @debug.Repr::float(self.second)),
@@ -253,9 +260,12 @@ fn turns_by_axis(order : EulerOrder, angles : Vec3) -> Turns? {
 /// test {
 ///   // Zyx turns about z first, so the third component is the first turn.
 ///   let turn = @moonmath.Quat::from_euler(
-///     @moonmath.EulerOrder::Zyx, @moonmath.Vec3::new(0.0, 0.0, @moonmath.half_pi),
+///     @moonmath.EulerOrder::Zyx,
+///     @moonmath.Vec3::new(0.0, 0.0, @moonmath.half_pi),
 ///   )
-///   assert_true(turn.rotate(@moonmath.Vec3::unit_y()).approx(-@moonmath.Vec3::unit_x()))
+///   assert_true(
+///     turn.rotate(@moonmath.Vec3::unit_y()).approx(-@moonmath.Vec3::unit_x()),
+///   )
 /// }
 /// ```
 pub fn Quat::from_euler(order : EulerOrder, angles : Vec3) -> Quat {
@@ -294,7 +304,8 @@ pub fn Quat::from_euler_turns(order : EulerOrder, turns : Turns) -> Quat {
 /// ```mbt check
 /// test {
 ///   let turn = @moonmath.Quat::from_axis_angle(
-///     @moonmath.Vec3::unit_x(), @moonmath.quarter_pi,
+///     @moonmath.Vec3::unit_x(),
+///     @moonmath.quarter_pi,
 ///   )
 ///   let angles = turn.to_euler(@moonmath.EulerOrder::Yxz)
 ///   assert_true(@moonmath.approx(angles.x, @moonmath.quarter_pi))
@@ -313,7 +324,7 @@ pub fn Quat::to_euler(self : Quat, order : EulerOrder) -> Vec3 {
   angles[i] = turns.first
   angles[j] = turns.second
   angles[k] = turns.third
-  { x: angles[0], y: angles[1], z: angles[2] }
+  { x: angles[0], y: angles[1], z: angles[2], }
 }
 
 ///|
@@ -374,7 +385,7 @@ pub fn Quat::to_euler_turns(self : Quat, order : EulerOrder) -> Turns {
 
 ///|
 /// The axis unit vector of an axis index.
-fn axis_of(index : Int) -> Vec3 {
+fn axis_of(index : Int32) -> Vec3 {
   if index == 0 {
     Vec3::unit_x()
   } else if index == 1 {
@@ -396,9 +407,12 @@ fn axis_of(index : Int) -> Vec3 {
 /// ```mbt check
 /// test {
 ///   let turn = @moonmath.Quat::from_rotation_arc(
-///     @moonmath.Vec3::unit_x(), @moonmath.Vec3::unit_y(),
+///     @moonmath.Vec3::unit_x(),
+///     @moonmath.Vec3::unit_y(),
 ///   )
-///   assert_true(turn.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()))
+///   assert_true(
+///     turn.rotate(@moonmath.Vec3::unit_x()).approx(@moonmath.Vec3::unit_y()),
+///   )
 /// }
 /// ```
 pub fn Quat::from_rotation_arc(from : Vec3, to : Vec3) -> Quat {
@@ -496,9 +510,9 @@ pub fn Quat::to_mat3(self : Quat) -> Mat3 {
   let wy = self.w * y2
   let wz = self.w * z2
   {
-    c0: { x: 1.0 - (yy + zz), y: xy + wz, z: xz - wy },
-    c1: { x: xy - wz, y: 1.0 - (xx + zz), z: yz + wx },
-    c2: { x: xz + wy, y: yz - wx, z: 1.0 - (xx + yy) },
+    c0: { x: 1.0 - (yy + zz), y: xy + wz, z: xz - wy, },
+    c1: { x: xy - wz, y: 1.0 - (xx + zz), z: yz + wx, },
+    c2: { x: xz + wy, y: yz - wx, z: 1.0 - (xx + yy), },
   }
 }
 
@@ -536,7 +550,7 @@ pub fn Quat::inverse(self : Quat) -> Quat? {
 /// The inverse rotation for a unit quaternion, and cheaper than `inverse`
 /// because it divides by nothing.
 pub fn Quat::conjugate(self : Quat) -> Quat {
-  { x: -self.x, y: -self.y, z: -self.z, w: self.w }
+  { x: -self.x, y: -self.y, z: -self.z, w: self.w, }
 }
 
 ///|
@@ -613,7 +627,7 @@ pub fn Quat::to_axis_angle(self : Quat) -> (Vec3, Float) {
   let unit = self.normalize()
   let two : Float = 2.0
   let angle = @math.acosf(unit.w.clamp(min=-1.0, max=1.0)) * two
-  let axis : Vec3 = { x: unit.x, y: unit.y, z: unit.z }
+  let axis : Vec3 = { x: unit.x, y: unit.y, z: unit.z, }
   let axis = match axis.try_normalize() {
     Some(axis) => axis
     None => Vec3::unit_x()
@@ -634,7 +648,7 @@ pub fn Quat::slerp(self : Quat, other : Quat, t : Float) -> Quat {
   let mut to = other
   let mut cosine = self.dot(other)
   if cosine < 0.0 {
-    to = { x: -other.x, y: -other.y, z: -other.z, w: -other.w }
+    to = { x: -other.x, y: -other.y, z: -other.z, w: -other.w, }
     cosine = -cosine
   }
   if cosine > 1.0 - default_epsilon {
@@ -699,13 +713,13 @@ pub fn Quat::approx(self : Quat, other : Quat, eps? : Float) -> Bool {
 /// Whether every component is finite.
 pub fn Quat::is_finite(self : Quat) -> Bool {
   !(self.x.is_nan() ||
-    self.x.is_inf() ||
-    self.y.is_nan() ||
-    self.y.is_inf() ||
-    self.z.is_nan() ||
-    self.z.is_inf() ||
-    self.w.is_nan() ||
-    self.w.is_inf())
+  self.x.is_inf() ||
+  self.y.is_nan() ||
+  self.y.is_inf() ||
+  self.z.is_nan() ||
+  self.z.is_inf() ||
+  self.w.is_nan() ||
+  self.w.is_inf())
 }
 
 ///|
@@ -714,7 +728,7 @@ pub fn Quat::is_finite(self : Quat) -> Bool {
 /// The order reads backwards from matrices and forwards from function
 /// composition, and the two conventions differ between libraries; here
 /// `q1 * q2` applies `q2` first, as `m1 * m2` applies `m2` first.
-pub impl Mul for Quat with mul(self, other) {
+pub impl Mul for Quat with fn mul(self, other) {
   let ax = self.y * other.z - self.z * other.y
   let ay = self.z * other.x - self.x * other.z
   let az = self.x * other.y - self.y * other.x
@@ -733,7 +747,7 @@ pub extend Quat with Mul::{mul}
 ///|
 /// The product with the inverse of the right-hand side; aborts when that side is
 /// the zero quaternion.
-pub impl Div for Quat with div(self, other) {
+pub impl Div for Quat with fn div(self, other) {
   match other.inverse() {
     Some(inverse) => self * inverse
     None => abort("Quat division by the zero quaternion")
@@ -745,25 +759,23 @@ pub extend Quat with Div::{div}
 
 ///|
 /// The conjugate, which is the inverse for a unit quaternion.
-pub impl Neg for Quat with neg(self) {
-  { x: -self.x, y: -self.y, z: -self.z, w: -self.w }
+pub impl Neg for Quat with fn neg(self) {
+  { x: -self.x, y: -self.y, z: -self.z, w: -self.w, }
 }
 
 ///|
 pub extend Quat with Neg::{neg}
 
 ///|
-pub impl Show for Quat with output(self, logger) {
-  logger.write_string(
-    "Quat(\{self.x}, \{self.y}, \{self.z}, \{self.w})",
-  )
+pub impl Show for Quat with fn output(self, logger) {
+  logger.write_string("Quat(\{self.x}, \{self.y}, \{self.z}, \{self.w})")
 }
 
 ///|
 pub extend Quat with Show::{output, to_string}
 
 ///|
-pub impl Debug for Quat with to_repr(self) {
+pub impl Debug for Quat with fn to_repr(self) {
   @debug.Repr::ctor("Quat", [
     (Some("x"), @debug.Repr::float(self.x)),
     (Some("y"), @debug.Repr::float(self.y)),

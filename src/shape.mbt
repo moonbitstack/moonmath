@@ -10,12 +10,13 @@
 /// does six times per box.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Plane {
   /// The unit normal: which side is out.
   normal : Vec3
   /// How far the plane is from the origin, measured along the normal.
   distance : Float
-} derive(Eq)
+}
 
 ///|
 pub extend Plane with Eq::{equal, not_equal}
@@ -30,7 +31,7 @@ pub extend Plane with Eq::{equal, not_equal}
 pub fn Plane::new(normal : Vec3, distance : Float) -> Plane {
   match normal.try_normalize() {
     None => abort("Plane::new with a zero normal")
-    Some(unit) => { normal: unit, distance: distance / normal.length() }
+    Some(unit) => { normal: unit, distance: distance / normal.length(), }
   }
 }
 
@@ -39,7 +40,7 @@ pub fn Plane::new(normal : Vec3, distance : Float) -> Plane {
 pub fn Plane::from_point_normal(point : Vec3, normal : Vec3) -> Plane? {
   match normal.try_normalize() {
     None => None
-    Some(unit) => Some({ normal: unit, distance: unit.dot(point) })
+    Some(unit) => Some({ normal: unit, distance: unit.dot(point), })
   }
 }
 
@@ -51,7 +52,7 @@ pub fn Plane::from_point_normal(point : Vec3, normal : Vec3) -> Plane? {
 pub fn Plane::from_points(a : Vec3, b : Vec3, c : Vec3) -> Plane? {
   match (b - a).cross(c - a).try_normalize() {
     None => None
-    Some(normal) => Some({ normal, distance: normal.dot(a) })
+    Some(normal) => Some({ normal, distance: normal.dot(a), })
   }
 }
 
@@ -87,7 +88,7 @@ pub fn Plane::intersect_ray(self : Plane, ray : Ray3) -> Float? {
 ///|
 /// The same plane with the other side facing out.
 pub fn Plane::flip(self : Plane) -> Plane {
-  { normal: -self.normal, distance: -self.distance }
+  { normal: -self.normal, distance: -self.distance, }
 }
 
 ///|
@@ -104,7 +105,7 @@ pub fn Plane::approx(self : Plane, other : Plane, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Show for Plane with output(self, logger) {
+pub impl Show for Plane with fn output(self, logger) {
   logger.write_string("Plane(\{self.normal}, \{self.distance})")
 }
 
@@ -112,7 +113,7 @@ pub impl Show for Plane with output(self, logger) {
 pub extend Plane with Show::{output, to_string}
 
 ///|
-pub impl Debug for Plane with to_repr(self) {
+pub impl Debug for Plane with fn to_repr(self) {
   @debug.Repr::ctor("Plane", [
     (Some("normal"), self.normal.to_repr()),
     (Some("distance"), @debug.Repr::float(self.distance)),
@@ -126,12 +127,13 @@ pub extend Plane with Debug::{to_repr}
 /// A sphere: a centre and a radius.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Sphere {
   /// The centre.
   center : Vec3
   /// The radius.
   radius : Float
-} derive(Eq)
+}
 
 ///|
 pub extend Sphere with Eq::{equal, not_equal}
@@ -139,7 +141,7 @@ pub extend Sphere with Eq::{equal, not_equal}
 ///|
 /// The sphere with the given centre and radius.
 pub fn Sphere::new(center : Vec3, radius : Float) -> Sphere {
-  { center, radius }
+  { center, radius, }
 }
 
 ///|
@@ -188,7 +190,7 @@ pub fn Sphere::approx(self : Sphere, other : Sphere, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Show for Sphere with output(self, logger) {
+pub impl Show for Sphere with fn output(self, logger) {
   logger.write_string("Sphere(\{self.center}, \{self.radius})")
 }
 
@@ -196,7 +198,7 @@ pub impl Show for Sphere with output(self, logger) {
 pub extend Sphere with Show::{output, to_string}
 
 ///|
-pub impl Debug for Sphere with to_repr(self) {
+pub impl Debug for Sphere with fn to_repr(self) {
   @debug.Repr::ctor("Sphere", [
     (Some("center"), self.center.to_repr()),
     (Some("radius"), @debug.Repr::float(self.radius)),
@@ -212,6 +214,7 @@ pub extend Sphere with Debug::{to_repr}
 /// The winding decides which side the normal faces, by the right-hand rule.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Triangle {
   /// The first corner.
   a : Vec3
@@ -219,7 +222,7 @@ pub(all) struct Triangle {
   b : Vec3
   /// The third corner.
   c : Vec3
-} derive(Eq)
+}
 
 ///|
 pub extend Triangle with Eq::{equal, not_equal}
@@ -227,7 +230,7 @@ pub extend Triangle with Eq::{equal, not_equal}
 ///|
 /// The triangle with the three given corners.
 pub fn Triangle::new(a : Vec3, b : Vec3, c : Vec3) -> Triangle {
-  { a, b, c }
+  { a, b, c, }
 }
 
 ///|
@@ -270,7 +273,7 @@ pub fn Triangle::barycentric(self : Triangle, point : Vec3) -> Vec3? {
     let v = (d11 * d20 - d01 * d21) * inv
     let w = (d00 * d21 - d01 * d20) * inv
     let one : Float = 1.0
-    Some({ x: one - v - w, y: v, z: w })
+    Some({ x: one - v - w, y: v, z: w, })
   }
 }
 
@@ -285,14 +288,18 @@ pub fn Triangle::intersect_ray(self : Triangle, ray : Ray3) -> Float? {
 
 ///|
 /// Whether the two triangles have the same corners to within `eps`.
-pub fn Triangle::approx(self : Triangle, other : Triangle, eps? : Float) -> Bool {
+pub fn Triangle::approx(
+  self : Triangle,
+  other : Triangle,
+  eps? : Float,
+) -> Bool {
   self.a.approx(other.a, eps?) &&
   self.b.approx(other.b, eps?) &&
   self.c.approx(other.c, eps?)
 }
 
 ///|
-pub impl Show for Triangle with output(self, logger) {
+pub impl Show for Triangle with fn output(self, logger) {
   logger.write_string("Triangle(\{self.a}, \{self.b}, \{self.c})")
 }
 
@@ -300,7 +307,7 @@ pub impl Show for Triangle with output(self, logger) {
 pub extend Triangle with Show::{output, to_string}
 
 ///|
-pub impl Debug for Triangle with to_repr(self) {
+pub impl Debug for Triangle with fn to_repr(self) {
   @debug.Repr::ctor("Triangle", [
     (Some("a"), self.a.to_repr()),
     (Some("b"), self.b.to_repr()),

@@ -3,7 +3,7 @@
 
 ///|
 /// The `index` component of a `Vec2`, counted from zero.
-fn component2(v : Vec2, index : Int) -> Float {
+fn component2(v : Vec2, index : Int32) -> Float {
   if index == 0 {
     v.x
   } else {
@@ -13,7 +13,7 @@ fn component2(v : Vec2, index : Int) -> Float {
 
 ///|
 /// The `index` component of a `Vec3`, counted from zero.
-fn component3(v : Vec3, index : Int) -> Float {
+fn component3(v : Vec3, index : Int32) -> Float {
   if index == 0 {
     v.x
   } else if index == 1 {
@@ -31,12 +31,13 @@ fn component3(v : Vec3, index : Int) -> Float {
 /// as useful as a unit one, and `t` then reads as time.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Ray2 {
   /// Where the ray starts.
   origin : Vec2
   /// Which way it goes. The intersections report `t` in units of this vector, so a unit direction makes `t` a distance.
   direction : Vec2
-} derive(Eq)
+}
 
 ///|
 pub extend Ray2 with Eq::{equal, not_equal}
@@ -44,7 +45,7 @@ pub extend Ray2 with Eq::{equal, not_equal}
 ///|
 /// The ray starting at `origin` and heading along `direction`.
 pub fn Ray2::new(origin : Vec2, direction : Vec2) -> Ray2 {
-  { origin, direction }
+  { origin, direction, }
 }
 
 ///|
@@ -62,7 +63,7 @@ pub fn Ray2::at(self : Ray2, t : Float) -> Vec2 {
 pub fn Ray2::intersect_aabb(self : Ray2, box : Aabb2) -> Float? {
   match self.intersect_aabb_interval(box) {
     None => None
-    Some((entry, exit)) => {
+    Some((entry, exit)) =>
       if entry >= 0.0 {
         Some(entry)
       } else if exit >= 0.0 {
@@ -70,7 +71,6 @@ pub fn Ray2::intersect_aabb(self : Ray2, box : Aabb2) -> Float? {
       } else {
         None
       }
-    }
   }
 }
 
@@ -164,7 +164,7 @@ pub fn Ray2::approx(self : Ray2, other : Ray2, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Show for Ray2 with output(self, logger) {
+pub impl Show for Ray2 with fn output(self, logger) {
   logger.write_string("Ray2(\{self.origin}, \{self.direction})")
 }
 
@@ -172,7 +172,7 @@ pub impl Show for Ray2 with output(self, logger) {
 pub extend Ray2 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Ray2 with to_repr(self) {
+pub impl Debug for Ray2 with fn to_repr(self) {
   @debug.Repr::ctor("Ray2", [
     (Some("origin"), self.origin.to_repr()),
     (Some("direction"), self.direction.to_repr()),
@@ -191,12 +191,13 @@ pub extend Ray2 with Debug::{to_repr}
 /// multiplication away.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Ray3 {
   /// Where the ray starts.
   origin : Vec3
   /// Which way it goes. The intersections report `t` in units of this vector, so a unit direction makes `t` a distance.
   direction : Vec3
-} derive(Eq)
+}
 
 ///|
 pub extend Ray3 with Eq::{equal, not_equal}
@@ -204,7 +205,7 @@ pub extend Ray3 with Eq::{equal, not_equal}
 ///|
 /// The ray starting at `origin` and heading along `direction`.
 pub fn Ray3::new(origin : Vec3, direction : Vec3) -> Ray3 {
-  { origin, direction }
+  { origin, direction, }
 }
 
 ///|
@@ -220,7 +221,7 @@ pub fn Ray3::at(self : Ray3, t : Float) -> Vec3 {
 pub fn Ray3::intersect_aabb(self : Ray3, box : Aabb3) -> Float? {
   match self.intersect_aabb_interval(box) {
     None => None
-    Some((entry, exit)) => {
+    Some((entry, exit)) =>
       if entry >= 0.0 {
         Some(entry)
       } else if exit >= 0.0 {
@@ -228,7 +229,6 @@ pub fn Ray3::intersect_aabb(self : Ray3, box : Aabb3) -> Float? {
       } else {
         None
       }
-    }
   }
 }
 
@@ -365,7 +365,7 @@ pub fn Ray3::approx(self : Ray3, other : Ray3, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Show for Ray3 with output(self, logger) {
+pub impl Show for Ray3 with fn output(self, logger) {
   logger.write_string("Ray3(\{self.origin}, \{self.direction})")
 }
 
@@ -373,7 +373,7 @@ pub impl Show for Ray3 with output(self, logger) {
 pub extend Ray3 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Ray3 with to_repr(self) {
+pub impl Debug for Ray3 with fn to_repr(self) {
   @debug.Repr::ctor("Ray3", [
     (Some("origin"), self.origin.to_repr()),
     (Some("direction"), self.direction.to_repr()),

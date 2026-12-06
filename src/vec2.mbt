@@ -13,12 +13,13 @@
 /// The operators take two vectors of the same type. There is no `Vec2 * Float`,
 /// because a value can only carry one `Mul` implementation here: scalar scaling
 /// is `scale`, its inverse `divide`.
+#derive(Eq)
 pub(all) struct Vec2 {
   /// The x component: east.
   x : Float
   /// The y component: north.
   y : Float
-} derive(Eq)
+}
 
 ///|
 pub extend Vec2 with Eq::{equal, not_equal}
@@ -26,37 +27,37 @@ pub extend Vec2 with Eq::{equal, not_equal}
 ///|
 /// The vector from `x` and `y`.
 pub fn Vec2::new(x : Float, y : Float) -> Vec2 {
-  { x, y }
+  { x, y, }
 }
 
 ///|
 /// The same value in both components.
 pub fn Vec2::splat(value : Float) -> Vec2 {
-  { x: value, y: value }
+  { x: value, y: value, }
 }
 
 ///|
 /// The zero vector: the origin, and the one vector with no direction.
 pub fn Vec2::zero() -> Vec2 {
-  { x: 0.0, y: 0.0 }
+  { x: 0.0, y: 0.0, }
 }
 
 ///|
 /// The vector with one in both components.
 pub fn Vec2::one() -> Vec2 {
-  { x: 1.0, y: 1.0 }
+  { x: 1.0, y: 1.0, }
 }
 
 ///|
 /// The unit vector along +x.
 pub fn Vec2::unit_x() -> Vec2 {
-  { x: 1.0, y: 0.0 }
+  { x: 1.0, y: 0.0, }
 }
 
 ///|
 /// The unit vector along +y.
 pub fn Vec2::unit_y() -> Vec2 {
-  { x: 0.0, y: 1.0 }
+  { x: 0.0, y: 1.0, }
 }
 
 ///|
@@ -138,7 +139,7 @@ pub fn Vec2::normalize_or(self : Vec2, fallback : Vec2) -> Vec2 {
 /// This is the scalar product the `*` operator cannot express, since `*` on two
 /// vectors is the component-wise one.
 pub fn Vec2::scale(self : Vec2, factor : Float) -> Vec2 {
-  { x: self.x * factor, y: self.y * factor }
+  { x: self.x * factor, y: self.y * factor, }
 }
 
 ///|
@@ -147,43 +148,46 @@ pub fn Vec2::scale(self : Vec2, factor : Float) -> Vec2 {
 /// Dividing by zero gives an infinity or a NaN, as the scalar division does;
 /// no check is made here.
 pub fn Vec2::divide(self : Vec2, divisor : Float) -> Vec2 {
-  { x: self.x / divisor, y: self.y / divisor }
+  { x: self.x / divisor, y: self.y / divisor, }
 }
 
 ///|
 /// The point a fraction of the way from `self` to `other`.
 pub fn Vec2::lerp(self : Vec2, other : Vec2, t : Float) -> Vec2 {
-  { x: self.x + (other.x - self.x) * t, y: self.y + (other.y - self.y) * t }
+  { x: self.x + (other.x - self.x) * t, y: self.y + (other.y - self.y) * t, }
 }
 
 ///|
 /// The component-wise smaller of the two.
 pub fn Vec2::min(self : Vec2, other : Vec2) -> Vec2 {
-  { x: self.x.min(other.x), y: self.y.min(other.y) }
+  { x: self.x.min(other.x), y: self.y.min(other.y), }
 }
 
 ///|
 /// The component-wise larger of the two.
 pub fn Vec2::max(self : Vec2, other : Vec2) -> Vec2 {
-  { x: self.x.max(other.x), y: self.y.max(other.y) }
+  { x: self.x.max(other.x), y: self.y.max(other.y), }
 }
 
 ///|
 /// The vector with every component pinned between `low` and `high`.
 pub fn Vec2::clamp(self : Vec2, low : Vec2, high : Vec2) -> Vec2 {
-  { x: self.x.clamp(min=low.x, max=high.x), y: self.y.clamp(min=low.y, max=high.y) }
+  {
+    x: self.x.clamp(min=low.x, max=high.x),
+    y: self.y.clamp(min=low.y, max=high.y),
+  }
 }
 
 ///|
 /// The same vector with a new x component.
 pub fn Vec2::with_x(self : Vec2, x : Float) -> Vec2 {
-  { x, y: self.y }
+  { x, y: self.y, }
 }
 
 ///|
 /// The same vector with a new y component.
 pub fn Vec2::with_y(self : Vec2, y : Float) -> Vec2 {
-  { x: self.x, y }
+  { x: self.x, y, }
 }
 
 ///|
@@ -201,7 +205,7 @@ pub fn Vec2::max_element(self : Vec2) -> Float {
 ///|
 /// The point half way between the two.
 pub fn Vec2::midpoint(self : Vec2, other : Vec2) -> Vec2 {
-  { x: (self.x + other.x) * 0.5, y: (self.y + other.y) * 0.5 }
+  { x: (self.x + other.x) * 0.5, y: (self.y + other.y) * 0.5, }
 }
 
 ///|
@@ -226,7 +230,11 @@ pub fn Vec2::clamp_length(self : Vec2, low : Float, high : Float) -> Vec2 {
 ///
 /// A step of a steering pass: the distance covered is `max_delta` however far
 /// away the target is, and the target itself once it is nearer than that.
-pub fn Vec2::move_towards(self : Vec2, target : Vec2, max_delta : Float) -> Vec2 {
+pub fn Vec2::move_towards(
+  self : Vec2,
+  target : Vec2,
+  max_delta : Float,
+) -> Vec2 {
   let delta = target - self
   let length = delta.length()
   if length <= max_delta || length == 0.0 {
@@ -239,19 +247,19 @@ pub fn Vec2::move_towards(self : Vec2, target : Vec2, max_delta : Float) -> Vec2
 ///|
 /// The vector with every component replaced by its absolute value.
 pub fn Vec2::abs(self : Vec2) -> Vec2 {
-  { x: self.x.abs(), y: self.y.abs() }
+  { x: self.x.abs(), y: self.y.abs(), }
 }
 
 ///|
 /// The vector with every component rounded down to a whole number.
 pub fn Vec2::floor(self : Vec2) -> Vec2 {
-  { x: self.x.floor(), y: self.y.floor() }
+  { x: self.x.floor(), y: self.y.floor(), }
 }
 
 ///|
 /// The vector with every component rounded up to a whole number.
 pub fn Vec2::ceil(self : Vec2) -> Vec2 {
-  { x: self.x.ceil(), y: self.y.ceil() }
+  { x: self.x.ceil(), y: self.y.ceil(), }
 }
 
 ///|
@@ -259,13 +267,13 @@ pub fn Vec2::ceil(self : Vec2) -> Vec2 {
 /// going up: `2.5` becomes `3` and `-1.5` becomes `-1`. This is the rounding
 /// `Float::round` does, in both units and sign.
 pub fn Vec2::round(self : Vec2) -> Vec2 {
-  { x: self.x.round(), y: self.y.round() }
+  { x: self.x.round(), y: self.y.round(), }
 }
 
 ///|
 /// The vector with every component replaced by its fractional part, `x - floor(x)`.
 pub fn Vec2::fract(self : Vec2) -> Vec2 {
-  { x: self.x - self.x.floor(), y: self.y - self.y.floor() }
+  { x: self.x - self.x.floor(), y: self.y - self.y.floor(), }
 }
 
 ///|
@@ -342,7 +350,7 @@ pub fn Vec2::refract(self : Vec2, normal : Vec2, eta : Float) -> Vec2? {
 ///|
 /// The vector turned a quarter turn counter-clockwise: `(-y, x)`.
 pub fn Vec2::perp(self : Vec2) -> Vec2 {
-  { x: -self.y, y: self.x }
+  { x: -self.y, y: self.x, }
 }
 
 ///|
@@ -357,19 +365,19 @@ pub fn Vec2::cross(self : Vec2, other : Vec2) -> Float {
 ///|
 /// The components the other way round: `(y, x)`.
 pub fn Vec2::yx(self : Vec2) -> Vec2 {
-  { x: self.y, y: self.x }
+  { x: self.y, y: self.x, }
 }
 
 ///|
 /// The same vector with `z` appended, for a point being lifted into 3D.
 pub fn Vec2::to_vec3(self : Vec2, z : Float) -> Vec3 {
-  { x: self.x, y: self.y, z }
+  { x: self.x, y: self.y, z, }
 }
 
 ///|
 /// The same vector with `z` and `w` appended.
 pub fn Vec2::to_vec4(self : Vec2, z : Float, w : Float) -> Vec4 {
-  { x: self.x, y: self.y, z, w }
+  { x: self.x, y: self.y, z, w, }
 }
 
 ///|
@@ -393,47 +401,47 @@ pub fn Vec2::approx(self : Vec2, other : Vec2, eps? : Float) -> Bool {
 }
 
 ///|
-pub impl Add for Vec2 with add(self, other) {
-  { x: self.x + other.x, y: self.y + other.y }
+pub impl Add for Vec2 with fn add(self, other) {
+  { x: self.x + other.x, y: self.y + other.y, }
 }
 
 ///|
 pub extend Vec2 with Add::{add}
 
 ///|
-pub impl Sub for Vec2 with sub(self, other) {
-  { x: self.x - other.x, y: self.y - other.y }
+pub impl Sub for Vec2 with fn sub(self, other) {
+  { x: self.x - other.x, y: self.y - other.y, }
 }
 
 ///|
 pub extend Vec2 with Sub::{sub}
 
 ///|
-pub impl Mul for Vec2 with mul(self, other) {
-  { x: self.x * other.x, y: self.y * other.y }
+pub impl Mul for Vec2 with fn mul(self, other) {
+  { x: self.x * other.x, y: self.y * other.y, }
 }
 
 ///|
 pub extend Vec2 with Mul::{mul}
 
 ///|
-pub impl Div for Vec2 with div(self, other) {
-  { x: self.x / other.x, y: self.y / other.y }
+pub impl Div for Vec2 with fn div(self, other) {
+  { x: self.x / other.x, y: self.y / other.y, }
 }
 
 ///|
 pub extend Vec2 with Div::{div}
 
 ///|
-pub impl Neg for Vec2 with neg(self) {
-  { x: -self.x, y: -self.y }
+pub impl Neg for Vec2 with fn neg(self) {
+  { x: -self.x, y: -self.y, }
 }
 
 ///|
 pub extend Vec2 with Neg::{neg}
 
 ///|
-pub impl Show for Vec2 with output(self, logger) {
+pub impl Show for Vec2 with fn output(self, logger) {
   logger.write_string("Vec2(\{self.x}, \{self.y})")
 }
 
@@ -441,8 +449,11 @@ pub impl Show for Vec2 with output(self, logger) {
 pub extend Vec2 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Vec2 with to_repr(self) {
-  @debug.Repr::ctor("Vec2", [(Some("x"), @debug.Repr::float(self.x)), (Some("y"), @debug.Repr::float(self.y))])
+pub impl Debug for Vec2 with fn to_repr(self) {
+  @debug.Repr::ctor("Vec2", [
+    (Some("x"), @debug.Repr::float(self.x)),
+    (Some("y"), @debug.Repr::float(self.y)),
+  ])
 }
 
 ///|

@@ -10,6 +10,7 @@
 /// `Affine3`.
 ///
 /// Values are immutable.
+#derive(Eq)
 pub(all) struct Mat3 {
   /// The first column.
   c0 : Vec3
@@ -17,7 +18,7 @@ pub(all) struct Mat3 {
   c1 : Vec3
   /// The third column.
   c2 : Vec3
-} derive(Eq)
+}
 
 ///|
 pub extend Mat3 with Eq::{equal, not_equal}
@@ -25,16 +26,16 @@ pub extend Mat3 with Eq::{equal, not_equal}
 ///|
 /// The matrix with the three vecs as its columns.
 pub fn Mat3::from_cols(c0 : Vec3, c1 : Vec3, c2 : Vec3) -> Mat3 {
-  { c0, c1, c2 }
+  { c0, c1, c2, }
 }
 
 ///|
 /// The matrix with the three vecs as its rows.
 pub fn Mat3::from_rows(r0 : Vec3, r1 : Vec3, r2 : Vec3) -> Mat3 {
   {
-    c0: { x: r0.x, y: r1.x, z: r2.x },
-    c1: { x: r0.y, y: r1.y, z: r2.y },
-    c2: { x: r0.z, y: r1.z, z: r2.z },
+    c0: { x: r0.x, y: r1.x, z: r2.x, },
+    c1: { x: r0.y, y: r1.y, z: r2.y, },
+    c2: { x: r0.z, y: r1.z, z: r2.z, },
   }
 }
 
@@ -47,9 +48,9 @@ pub fn Mat3::from_array(values : FixedArray[Double]) -> Mat3 {
     abort("Mat3::from_array wants 9 values, got \{values.length()}")
   }
   {
-    c0: { x: values[0], y: values[1], z: values[2] },
-    c1: { x: values[3], y: values[4], z: values[5] },
-    c2: { x: values[6], y: values[7], z: values[8] },
+    c0: { x: values[0], y: values[1], z: values[2], },
+    c1: { x: values[3], y: values[4], z: values[5], },
+    c2: { x: values[6], y: values[7], z: values[8], },
   }
 }
 
@@ -57,25 +58,25 @@ pub fn Mat3::from_array(values : FixedArray[Double]) -> Mat3 {
 /// The identity: the matrix that changes nothing.
 pub fn Mat3::identity() -> Mat3 {
   {
-    c0: { x: 1.0, y: 0.0, z: 0.0 },
-    c1: { x: 0.0, y: 1.0, z: 0.0 },
-    c2: { x: 0.0, y: 0.0, z: 1.0 },
+    c0: { x: 1.0, y: 0.0, z: 0.0, },
+    c1: { x: 0.0, y: 1.0, z: 0.0, },
+    c2: { x: 0.0, y: 0.0, z: 1.0, },
   }
 }
 
 ///|
 /// The zero matrix: the one that sends everything to the origin.
 pub fn Mat3::zero() -> Mat3 {
-  { c0: Vec3::zero(), c1: Vec3::zero(), c2: Vec3::zero() }
+  { c0: Vec3::zero(), c1: Vec3::zero(), c2: Vec3::zero(), }
 }
 
 ///|
 /// The matrix that scales each axis by the matching component of `s`.
 pub fn Mat3::from_scale(s : Vec3) -> Mat3 {
   {
-    c0: { x: s.x, y: 0.0, z: 0.0 },
-    c1: { x: 0.0, y: s.y, z: 0.0 },
-    c2: { x: 0.0, y: 0.0, z: s.z },
+    c0: { x: s.x, y: 0.0, z: 0.0, },
+    c1: { x: 0.0, y: s.y, z: 0.0, },
+    c2: { x: 0.0, y: 0.0, z: s.z, },
   }
 }
 
@@ -140,12 +141,12 @@ pub fn Mat3::from_euler_turns(order : EulerOrder, turns : Turns) -> Mat3 {
 /// The upper-left 3×3 block of a 4×4 matrix: the linear part, without the
 /// translation.
 pub fn Mat3::from_mat4(m : Mat4) -> Mat3 {
-  { c0: m.c0.xyz(), c1: m.c1.xyz(), c2: m.c2.xyz() }
+  { c0: m.c0.xyz(), c1: m.c1.xyz(), c2: m.c2.xyz(), }
 }
 
 ///|
 /// Column `index`, counted from zero.
-pub fn Mat3::col(self : Mat3, index : Int) -> Vec3 {
+pub fn Mat3::col(self : Mat3, index : Int32) -> Vec3 {
   if index == 0 {
     self.c0
   } else if index == 1 {
@@ -157,19 +158,23 @@ pub fn Mat3::col(self : Mat3, index : Int) -> Vec3 {
 
 ///|
 /// Row `index`, counted from zero.
-pub fn Mat3::row(self : Mat3, index : Int) -> Vec3 {
+pub fn Mat3::row(self : Mat3, index : Int32) -> Vec3 {
   if index == 0 {
-    { x: self.c0.x, y: self.c1.x, z: self.c2.x }
+    { x: self.c0.x, y: self.c1.x, z: self.c2.x, }
   } else if index == 1 {
-    { x: self.c0.y, y: self.c1.y, z: self.c2.y }
+    { x: self.c0.y, y: self.c1.y, z: self.c2.y, }
   } else {
-    { x: self.c0.z, y: self.c1.z, z: self.c2.z }
+    { x: self.c0.z, y: self.c1.z, z: self.c2.z, }
   }
 }
 
 ///|
 /// The element at `row` and `column`, both counted from zero.
-pub fn Mat3::get(self : Mat3, row_index : Int, column_index : Int) -> Double {
+pub fn Mat3::get(
+  self : Mat3,
+  row_index : Int32,
+  column_index : Int32,
+) -> Double {
   let column = self.col(column_index)
   if row_index == 0 {
     column.x
@@ -186,7 +191,7 @@ pub fn Mat3::get(self : Mat3, row_index : Int, column_index : Int) -> Double {
 /// This is also the inverse of a rotation matrix, which is the cheapest way to
 /// undo one.
 pub fn Mat3::transpose(self : Mat3) -> Mat3 {
-  { c0: self.row(0), c1: self.row(1), c2: self.row(2) }
+  { c0: self.row(0), c1: self.row(1), c2: self.row(2), }
 }
 
 ///|
@@ -213,9 +218,9 @@ pub fn Mat3::inverse(self : Mat3) -> Mat3? {
   } else {
     let inv_det : Double = 1.0 / det
     Some({
-      c0: { x: row0.x * inv_det, y: row1.x * inv_det, z: row2.x * inv_det },
-      c1: { x: row0.y * inv_det, y: row1.y * inv_det, z: row2.y * inv_det },
-      c2: { x: row0.z * inv_det, y: row1.z * inv_det, z: row2.z * inv_det },
+      c0: { x: row0.x * inv_det, y: row1.x * inv_det, z: row2.x * inv_det, },
+      c1: { x: row0.y * inv_det, y: row1.y * inv_det, z: row2.y * inv_det, },
+      c2: { x: row0.z * inv_det, y: row1.z * inv_det, z: row2.z * inv_det, },
     })
   }
 }
@@ -238,8 +243,15 @@ pub fn Mat3::mul_vec3(self : Mat3, v : Vec3) -> Vec3 {
 /// The elements in column-major order, ready for a buffer.
 pub fn Mat3::to_array(self : Mat3) -> FixedArray[Double] {
   [
-    self.c0.x, self.c0.y, self.c0.z, self.c1.x, self.c1.y, self.c1.z, self.c2.x,
-    self.c2.y, self.c2.z,
+    self.c0.x,
+    self.c0.y,
+    self.c0.z,
+    self.c1.x,
+    self.c1.y,
+    self.c1.z,
+    self.c2.x,
+    self.c2.y,
+    self.c2.z,
   ]
 }
 
@@ -258,16 +270,16 @@ pub fn Mat3::approx(self : Mat3, other : Mat3, eps? : Double) -> Bool {
 }
 
 ///|
-pub impl Add for Mat3 with add(self, other) {
-  { c0: self.c0 + other.c0, c1: self.c1 + other.c1, c2: self.c2 + other.c2 }
+pub impl Add for Mat3 with fn add(self, other) {
+  { c0: self.c0 + other.c0, c1: self.c1 + other.c1, c2: self.c2 + other.c2, }
 }
 
 ///|
 pub extend Mat3 with Add::{add}
 
 ///|
-pub impl Sub for Mat3 with sub(self, other) {
-  { c0: self.c0 - other.c0, c1: self.c1 - other.c1, c2: self.c2 - other.c2 }
+pub impl Sub for Mat3 with fn sub(self, other) {
+  { c0: self.c0 - other.c0, c1: self.c1 - other.c1, c2: self.c2 - other.c2, }
 }
 
 ///|
@@ -275,7 +287,7 @@ pub extend Mat3 with Sub::{sub}
 
 ///|
 /// The matrix product: `(self * other) * v` is `self * (other * v)`.
-pub impl Mul for Mat3 with mul(self, other) {
+pub impl Mul for Mat3 with fn mul(self, other) {
   {
     c0: self.mul_vec3(other.c0),
     c1: self.mul_vec3(other.c1),
@@ -289,7 +301,7 @@ pub extend Mat3 with Mul::{mul}
 ///|
 /// The product with the inverse of the right-hand side; aborts when that side is
 /// singular.
-pub impl Div for Mat3 with div(self, other) {
+pub impl Div for Mat3 with fn div(self, other) {
   match other.inverse() {
     Some(inverse) => self * inverse
     None => abort("Mat3 division by a singular matrix")
@@ -300,15 +312,15 @@ pub impl Div for Mat3 with div(self, other) {
 pub extend Mat3 with Div::{div}
 
 ///|
-pub impl Neg for Mat3 with neg(self) {
-  { c0: -self.c0, c1: -self.c1, c2: -self.c2 }
+pub impl Neg for Mat3 with fn neg(self) {
+  { c0: -self.c0, c1: -self.c1, c2: -self.c2, }
 }
 
 ///|
 pub extend Mat3 with Neg::{neg}
 
 ///|
-pub impl Show for Mat3 with output(self, logger) {
+pub impl Show for Mat3 with fn output(self, logger) {
   logger.write_string("Mat3[\{self.c0}, \{self.c1}, \{self.c2}]")
 }
 
@@ -316,7 +328,7 @@ pub impl Show for Mat3 with output(self, logger) {
 pub extend Mat3 with Show::{output, to_string}
 
 ///|
-pub impl Debug for Mat3 with to_repr(self) {
+pub impl Debug for Mat3 with fn to_repr(self) {
   @debug.Repr::ctor("Mat3", [
     (Some("c0"), self.c0.to_repr()),
     (Some("c1"), self.c1.to_repr()),
