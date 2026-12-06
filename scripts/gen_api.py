@@ -682,7 +682,7 @@ TEMPLATE = """<!DOCTYPE html>
       name="description"
       content="Every public type, field, method and value of moonmath, with the sentences its source wrote about them."
     />
-    <link rel="icon" href="assets/nib.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
     <script>
       (function () {
         try {
