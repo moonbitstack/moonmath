@@ -730,29 +730,27 @@ false</code></pre>
         <div class="column">
           <div class="sec-head">
             <div class="kicker"><span>§ 8</span></div>
-            <h2>Beyond the fundamentals<em>: half, shear, colour, intervals and sampling</em></h2>
+            <h2>Beyond the fundamentals<em>: half, shear, intervals and sampling</em></h2>
           </div>
 
           <p>
-            Five more shapes sit beside the vectors and the matrices, each
+            Four more shapes sit beside the vectors and the matrices, each
             answering a question the fundamentals do not. A <code>Half</code> is a
             sixteen-bit float, the storage a packed vertex uses. A
-            <code>Shear</code> is the off-diagonal linear map a skew is. A
-            <code>Color3</code> carries the arithmetic of a blend, and
-            <code>rgb_to_hsv</code> turns it into the hue, saturation and value an
-            editor shows. An <code>Interval</code> is a one-dimensional range, and
-            a <code>Line3</code> is the infinite line a construction axis or a
-            normal is.
+            <code>Shear</code> is the off-diagonal linear map a skew is. An
+            <code>Interval</code> is a one-dimensional range, and a
+            <code>Line3</code> is the infinite line a construction axis or a
+            normal is. Colour spaces and conversions live in
+            <code>moonbitstack/moonrgba</code>.
           </p>
 
           <div class="slip">
             <div class="slip-head">
-              <span class="label">listing 15 · a packed vertex, a skew, a colour, a range, a line</span>
+              <span class="label">listing 15 · a packed vertex, a skew, a range, a line</span>
               <button class="copy" type="button" data-copy>copy</button>
             </div>
             <pre><code>println(@moonmath.Half::from_float(1.5))
 println(@moonmath.Shear::new(0.3, 0.0, 0.0).to_mat3().get(0, 1))
-println(@moonmath.rgb_to_hsv(@moonmath.Color3::new(1.0, 0.0, 0.0)))
 println(
   @moonmath.Interval::new(0.0, 1.0).union(@moonmath.Interval::new(2.0, 3.0)),
 )
@@ -765,7 +763,6 @@ println(@moonmath.Vec3::random_on_sphere(0.5, 0.0))</code></pre>
             <div class="slip-head"><span class="label">printed</span></div>
             <pre><code>Half(1.5)
 0.3
-Color3(0, 1, 1)
 Interval(0, 3)
 4
 Vec3(1, 0, 0)</code></pre>
@@ -781,8 +778,9 @@ Vec3(1, 0, 0)</code></pre>
 
         <aside class="margin">
           <p class="note">
-            <code>rgb_to_hsv</code> returns the hue as a fraction of a turn, so
-            <code>Color3(0, 1, 1)</code> is red at full saturation and value.
+            <code>@moonmath/spatial</code> adds <code>Bvh2</code>,
+            <code>Bvh3</code>, <code>SpatialHash2</code>, and
+            <code>SpatialHash3</code> for broad-phase queries and ray picking.
           </p>
         </aside>
       </section>

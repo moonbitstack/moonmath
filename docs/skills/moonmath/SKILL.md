@@ -1,6 +1,6 @@
 ---
 name: moonmath
-description: Vectors, matrices, quaternions, rays and colours for MoonBit, column-major and right-handed, in single and double precision — plus a special-function package (gamma, error, Bessel, elliptic, hypergeometric, zeta) in double and at arbitrary precision. Reach for it when you need 3D transforms for a renderer or a simulation, or a special-function value you would otherwise hand-roll.
+description: Vectors, matrices, quaternions, rays, and spatial acceleration for MoonBit, column-major and right-handed, in single and double precision — plus a special-function package (gamma, error, Bessel, elliptic, hypergeometric, zeta) in double and at arbitrary precision. Reach for it when you need 3D transforms, BVH/spatial hashing for a renderer or simulation, or a special-function value you would otherwise hand-roll.
 ---
 
 # moonmath
@@ -12,6 +12,7 @@ import {
   "moonbitstack/moonmath",
   "moonbitstack/moonmath/f64",
   "moonbitstack/moonmath/geom",
+  "moonbitstack/moonmath/spatial",
   "moonbitstack/moonmath/special",
 }
 ```

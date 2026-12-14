@@ -16,8 +16,6 @@ pub let default_epsilon : Double
 
 pub let half_pi : Double
 
-pub fn hsv_to_rgb(Color3) -> Color3
-
 pub fn inverse_lerp(Double, Double, Double) -> Double
 
 pub fn lerp(Double, Double, Double) -> Double
@@ -27,8 +25,6 @@ pub let pi : Double
 pub let quarter_pi : Double
 
 pub fn remap(Double, Double, Double, Double, Double) -> Double
-
-pub fn rgb_to_hsv(Color3) -> Color3
 
 pub fn smoothstep(Double, Double, Double) -> Double
 
@@ -170,76 +166,6 @@ pub impl Div for Affine3
 pub impl Mul for Affine3
 pub impl Show for Affine3
 pub impl @debug.Debug for Affine3
-
-#derive(Eq)
-pub(all) struct Color3 {
-  r : Double
-  g : Double
-  b : Double
-}
-pub fn Color3::add(Self, Self) -> Self
-pub fn Color3::approx(Self, Self, eps? : Double) -> Bool
-pub fn Color3::clamp(Self, Self, Self) -> Self
-pub fn Color3::div(Self, Self) -> Self
-pub fn Color3::equal(Self, Self) -> Bool
-pub fn Color3::is_finite(Self) -> Bool
-pub fn Color3::lerp(Self, Self, Double) -> Self
-pub fn Color3::max(Self, Self) -> Self
-pub fn Color3::min(Self, Self) -> Self
-pub fn Color3::mul(Self, Self) -> Self
-pub fn Color3::neg(Self) -> Self
-pub fn Color3::new(Double, Double, Double) -> Self
-pub fn Color3::not_equal(Self, Self) -> Bool
-pub fn Color3::one() -> Self
-pub fn Color3::output(Self, &Logger) -> Unit
-pub fn Color3::splat(Double) -> Self
-pub fn Color3::sub(Self, Self) -> Self
-pub fn Color3::to_array(Self) -> FixedArray[Double]
-pub fn Color3::to_repr(Self) -> @debug.Repr
-pub fn Color3::to_string(Self) -> String
-pub fn Color3::zero() -> Self
-pub impl Add for Color3
-pub impl Div for Color3
-pub impl Mul for Color3
-pub impl Neg for Color3
-pub impl Show for Color3
-pub impl Sub for Color3
-pub impl @debug.Debug for Color3
-
-#derive(Eq)
-pub(all) struct Color4 {
-  r : Double
-  g : Double
-  b : Double
-  a : Double
-}
-pub fn Color4::add(Self, Self) -> Self
-pub fn Color4::approx(Self, Self, eps? : Double) -> Bool
-pub fn Color4::div(Self, Self) -> Self
-pub fn Color4::equal(Self, Self) -> Bool
-pub fn Color4::from_color3(Color3, Double) -> Self
-pub fn Color4::is_finite(Self) -> Bool
-pub fn Color4::lerp(Self, Self, Double) -> Self
-pub fn Color4::max(Self, Self) -> Self
-pub fn Color4::min(Self, Self) -> Self
-pub fn Color4::mul(Self, Self) -> Self
-pub fn Color4::neg(Self) -> Self
-pub fn Color4::new(Double, Double, Double, Double) -> Self
-pub fn Color4::not_equal(Self, Self) -> Bool
-pub fn Color4::output(Self, &Logger) -> Unit
-pub fn Color4::splat(Double) -> Self
-pub fn Color4::sub(Self, Self) -> Self
-pub fn Color4::to_array(Self) -> FixedArray[Double]
-pub fn Color4::to_color3(Self) -> Color3
-pub fn Color4::to_repr(Self) -> @debug.Repr
-pub fn Color4::to_string(Self) -> String
-pub impl Add for Color4
-pub impl Div for Color4
-pub impl Mul for Color4
-pub impl Neg for Color4
-pub impl Show for Color4
-pub impl Sub for Color4
-pub impl @debug.Debug for Color4
 
 #derive(Eq)
 pub(all) struct DualQuat {

@@ -151,14 +151,11 @@ let restored = packed.to_float()
 let raw = packed.to_bits()
 ```
 
-### Colour, shear, intervals and sampling
+### Shear, intervals and sampling
 
-`Color3` and `Color4` are the component arithmetic a blend or a gradient needs; `rgb_to_hsv` and `hsv_to_rgb` convert between the two forms. `Shear` is the off-diagonal linear map a skew is. `Interval` is a one-dimensional range with union, intersection and growth. `Line3` is an infinite line with the closest-point and plane-intersection questions. The sampling functions turn uniform values in `[0, 1)` into points with the right distribution, and leave the random source to the caller:
+`Shear` is the off-diagonal linear map a skew is. `Interval` is a one-dimensional range with union, intersection and growth. `Line3` is an infinite line with the closest-point and plane-intersection questions. Colour conversions live in `moonbitstack/moonrgba`. The sampling functions turn uniform values in `[0, 1)` into points with the right distribution, and leave the random source to the caller:
 
 ```moonbit
-let red = @moonmath.Color3::new(1.0, 0.0, 0.0)
-let hue = @moonmath.rgb_to_hsv(red)
-
 let skew = @moonmath.Shear::new(0.3, 0.0, 0.0).to_mat3()
 let span = @moonmath.Interval::new(0.0, 1.0).union(
   @moonmath.Interval::new(2.0, 3.0),
@@ -389,14 +386,27 @@ let as_matrix = blended.to_mat4()
 
 The intersection functions return the `t` of the crossing rather than the point, because the distance is usually what a caller wants and the point is `at(t)`. A ray that starts inside a shape reports the crossing on its way out.
 
-### Colour
+## Spatial acceleration
 
-| Type | Signature | Meaning |
-|:--|:--|:--|
-| `Color3`, `Color4` | `new(...)`, `splat(v)`, `zero()`, `one()` | red, green and blue, and alpha |
-| | `min(other)`, `max(other)`, `lerp(other, t)` | component-wise |
-| | `to_array()`, `is_finite()`, `approx(other, eps?)` | |
-| | `rgb_to_hsv(c)`, `hsv_to_rgb(c)` | between the two forms; the hue in turns |
+`moonbitstack/moonmath/spatial` provides `Bvh2`, `Bvh3`, `SpatialHash2`, and `SpatialHash3` for broad-phase overlap queries, sorted ray picking, nearest-box lookup, and unique pair detection:
+
+```moonbit
+let bvh = @spatial.Bvh3::build([
+  (
+    @moonmath.Aabb3::new(
+      @moonmath.Vec3::new(0.0, 0.0, 0.0),
+      @moonmath.Vec3::new(2.0, 2.0, 2.0),
+    ),
+    "cube",
+  ),
+])
+let hits = bvh.query_ray(
+  @moonmath.Ray3::new(
+    @moonmath.Vec3::new(-4.0, 1.0, 1.0),
+    @moonmath.Vec3::new(1.0, 0.0, 0.0),
+  ),
+)
+```
 
 ## Special functions
 
@@ -476,6 +486,11 @@ Four runnable programs, each `moon run`-able on its own:
 | `src/examples/02-camera` | a camera, what lands on screen, frustum culling, and a pick |
 | `src/examples/03-layout` | rectangles, insets and hit testing for a window of panes |
 | `src/examples/04-collision` | a ray narrowed from a sphere to a triangle, and a bounce |
+| `src/examples/05-spatial` | 3D BVH ray picking and 2D spatial hash broad-phase pairs |
+
+## Conformance
+
+Matrix projections, quaternion rotations, and `special` functions are cross-checked against NumPy, SciPy (`scipy.special`), and Boost reference tables in CI (`scripts/check_conformance.py`), while `src/laws` verifies BVH midpoint bounds, spatial grid spans, and WGSL 16-byte alignment with `moon prove`.
 
 ## Performance
 

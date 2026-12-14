@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonmath/laws"
+
+// Values
+pub fn cell_span_count(Int32, Int32) -> Int32
+
+pub fn split_midpoint(Int32, Int32) -> Int32
+
+pub fn wgsl_align16(Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonmath/spatial"
+
+import {
+  "moonbitstack/moonmath",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Bvh2[T] {
+  // private fields
+}
+pub fn[T] Bvh2::bounds(Self[T]) -> @moonmath.Aabb2?
+pub fn[T] Bvh2::build(Array[(@moonmath.Aabb2, T)]) -> Self[T]
+pub fn[T] Bvh2::is_empty(Self[T]) -> Bool
+pub fn[T] Bvh2::length(Self[T]) -> Int32
+pub fn[T] Bvh2::nearest(Self[T], @moonmath.Vec2) -> (Float, T)?
+pub fn[T] Bvh2::query_aabb(Self[T], @moonmath.Aabb2) -> Array[T]
+pub fn[T] Bvh2::query_point(Self[T], @moonmath.Vec2) -> Array[T]
+pub fn[T] Bvh2::query_ray(Self[T], @moonmath.Ray2, max_t? : Float) -> Array[(Float, T)]
+
+pub struct Bvh3[T] {
+  // private fields
+}
+pub fn[T] Bvh3::bounds(Self[T]) -> @moonmath.Aabb3?
+pub fn[T] Bvh3::build(Array[(@moonmath.Aabb3, T)]) -> Self[T]
+pub fn[T] Bvh3::is_empty(Self[T]) -> Bool
+pub fn[T] Bvh3::length(Self[T]) -> Int32
+pub fn[T] Bvh3::nearest(Self[T], @moonmath.Vec3) -> (Float, T)?
+pub fn[T] Bvh3::query_aabb(Self[T], @moonmath.Aabb3) -> Array[T]
+pub fn[T] Bvh3::query_point(Self[T], @moonmath.Vec3) -> Array[T]
+pub fn[T] Bvh3::query_ray(Self[T], @moonmath.Ray3, max_t? : Float) -> Array[(Float, T)]
+
+pub struct SpatialHash2[T] {
+  // private fields
+}
+pub fn[T] SpatialHash2::clear(Self[T]) -> Unit
+pub fn[T] SpatialHash2::insert(Self[T], @moonmath.Aabb2, T) -> Unit
+pub fn[T] SpatialHash2::length(Self[T]) -> Int32
+pub fn[T] SpatialHash2::new(cell_size~ : Float) -> Self[T]
+pub fn[T] SpatialHash2::pairs(Self[T]) -> Array[(T, T)]
+pub fn[T] SpatialHash2::query_aabb(Self[T], @moonmath.Aabb2) -> Array[T]
+pub fn[T] SpatialHash2::query_point(Self[T], @moonmath.Vec2) -> Array[T]
+
+pub struct SpatialHash3[T] {
+  // private fields
+}
+pub fn[T] SpatialHash3::clear(Self[T]) -> Unit
+pub fn[T] SpatialHash3::insert(Self[T], @moonmath.Aabb3, T) -> Unit
+pub fn[T] SpatialHash3::length(Self[T]) -> Int32
+pub fn[T] SpatialHash3::new(cell_size~ : Float) -> Self[T]
+pub fn[T] SpatialHash3::pairs(Self[T]) -> Array[(T, T)]
+pub fn[T] SpatialHash3::query_aabb(Self[T], @moonmath.Aabb3) -> Array[T]
+pub fn[T] SpatialHash3::query_point(Self[T], @moonmath.Vec3) -> Array[T]
+
+// Type aliases
+
+// Traits

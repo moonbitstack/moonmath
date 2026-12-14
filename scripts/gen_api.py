@@ -88,12 +88,6 @@ GROUPS = [
             "Frustum",
         ],
     ),
-    (
-        "moonmath",
-        "Colour",
-        "Red, green, blue and alpha, and the hue-saturation-value form of the same.",
-        ["Color3", "Color4"],
-    ),
 ]
 
 # The second precision is the same library at `Double`; its page is an index of
@@ -115,6 +109,7 @@ SPECIAL = [
         "Special functions, over an algebra",
     ),
     ("moonmath/geom", "src/geom", "geom", "Computational geometry"),
+    ("moonmath/spatial", "src/spatial", "spatial", "Spatial acceleration"),
 ]
 
 # Methods that a `derive` or an operator implementation writes.
