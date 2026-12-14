@@ -28,7 +28,7 @@ def main():
 fn main {
   let persp = @moonmath.Mat4::perspective(1.0, 1.5, 0.1, 100.0)
   let q = @moonmath.Quat::from_axis_angle(@moonmath.Vec3::unit_y(), 1.25)
-  let p = q.rotate_vec3(@moonmath.Vec3::new(1.0, 0.0, 0.0))
+  let p = q.rotate(@moonmath.Vec3::new(1.0, 0.0, 0.0))
   println("MAT:" + persp.get(0, 0).to_string() + "," + persp.get(1, 1).to_string() + "," + persp.get(2, 2).to_string() + "," + persp.get(2, 3).to_string())
   println("QUAT:" + p.x.to_string() + "," + p.y.to_string() + "," + p.z.to_string())
   println("GAMMA:" + @special.gamma(4.5).to_string())
@@ -67,7 +67,7 @@ fn main {
     exp_mat = [f / 1.5, f, far / (near - far), (near * far) / (near - far)]
     assert np.allclose(vals["MAT"], exp_mat, atol=1e-5, rtol=1e-5), (vals["MAT"], exp_mat)
 
-    # 2. Quat::from_axis_angle(unit_y, 1.25).rotate_vec3((1, 0, 0)) = (cos(1.25), 0, -sin(1.25))
+    # 2. Quat::from_axis_angle(unit_y, 1.25).rotate((1, 0, 0)) = (cos(1.25), 0, -sin(1.25))
     exp_q = [math.cos(1.25), 0.0, -math.sin(1.25)]
     assert np.allclose(vals["QUAT"], exp_q, atol=1e-6), (vals["QUAT"], exp_q)
 
