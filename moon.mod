@@ -1,6 +1,6 @@
 name = "moonbitstack/moonmath"
 
-version = "0.4.1"
+version = "0.4.2"
 
 readme = "README.md"
 
@@ -50,7 +50,7 @@ keywords = [
 description = "Vectors, matrices, quaternions and geometry for MoonBit: column-major, right-handed, and ready to copy into a GPU buffer, with a special-function subpackage in double and arbitrary precision."
 
 import {
-  "moonbitstack/moonnum@0.4.2",
+  "moonbitstack/moonnum@0.4.3",
 }
 
 source = "src"
