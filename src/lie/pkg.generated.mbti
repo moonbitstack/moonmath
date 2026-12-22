@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonmath/lie"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Se2 {
+  rot : So2
+  tx : Double
+  ty : Double
+}
+pub fn Se2::act(Self, Double, Double) -> (Double, Double)
+pub fn Se2::adjoint(Self) -> Array[Double]
+pub fn Se2::compose(Self, Self) -> Self
+pub fn Se2::exp(Double, Double, Double) -> Self
+pub fn Se2::identity() -> Self
+pub fn Se2::inverse(Self) -> Self
+pub fn Se2::log(Self) -> (Double, Double, Double)
+pub fn Se2::rotation(Self) -> So2
+pub fn Se2::translation(Self) -> (Double, Double)
+
+#derive(Eq, @debug.Debug)
+pub struct Se3 {
+  rot : So3
+  tx : Double
+  ty : Double
+  tz : Double
+}
+pub fn Se3::act(Self, Double, Double, Double) -> (Double, Double, Double)
+pub fn Se3::adjoint(Self) -> Array[Double]
+pub fn Se3::compose(Self, Self) -> Self
+pub fn Se3::exp(Double, Double, Double, Double, Double, Double) -> Self
+pub fn Se3::identity() -> Self
+pub fn Se3::inverse(Self) -> Self
+pub fn Se3::log(Self) -> (Double, Double, Double, Double, Double, Double)
+pub fn Se3::new(So3, Double, Double, Double) -> Self
+pub fn Se3::rotation(Self) -> So3
+pub fn Se3::slerp(Self, Self, Double) -> Self
+pub fn Se3::translation(Self) -> (Double, Double, Double)
+
+#derive(Eq, @debug.Debug)
+pub struct So2 {
+  c : Double
+  s : Double
+}
+pub fn So2::act(Self, Double, Double) -> (Double, Double)
+pub fn So2::adjoint(Self) -> Double
+pub fn So2::compose(Self, Self) -> Self
+pub fn So2::cos(Self) -> Double
+pub fn So2::exp(Double) -> Self
+pub fn So2::hat(Double) -> Array[Double]
+pub fn So2::identity() -> Self
+pub fn So2::inverse(Self) -> Self
+pub fn So2::log(Self) -> Double
+pub fn So2::normalize(Self) -> Self
+pub fn So2::sin(Self) -> Double
+pub fn So2::slerp(Self, Self, Double) -> Self
+pub fn So2::vee(Array[Double]) -> Double
+
+#derive(Eq, @debug.Debug)
+pub struct So3 {
+  w : Double
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn So3::act(Self, Double, Double, Double) -> (Double, Double, Double)
+pub fn So3::adjoint(Self) -> Array[Double]
+pub fn So3::compose(Self, Self) -> Self
+pub fn So3::exp(Double, Double, Double) -> Self
+pub fn So3::hat(Double, Double, Double) -> Array[Double]
+pub fn So3::identity() -> Self
+pub fn So3::inverse(Self) -> Self
+pub fn So3::left_jac(Double, Double, Double) -> Array[Double]
+pub fn So3::log(Self) -> (Double, Double, Double)
+pub fn So3::matrix(Self) -> Array[Double]
+pub fn So3::normalize(Self) -> Self
+pub fn So3::slerp(Self, Self, Double) -> Self
+pub fn So3::vee(Array[Double]) -> (Double, Double, Double)
+
+// Type aliases
+
+// Traits

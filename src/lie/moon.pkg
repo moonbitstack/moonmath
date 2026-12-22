@@ -1,0 +1,9 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Rigid-body Lie groups (`So2`, `Se2`, `So3`, `Se3`) and their tangent algebras
+// (`exp`, `log`, `hat`, `vee`, `adjoint`, left Jacobian, geodesic interpolation).
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
+}
