@@ -76,9 +76,9 @@ priv struct Bvh2Node {
 ///|
 /// A 2D bounding volume hierarchy over axis-aligned boxes (`Aabb2`), supporting
 /// box overlap, point containment, sorted ray picking, and nearest-box lookup.
-pub struct Bvh2[T] {
-  priv nodes : Array[Bvh2Node]
-  priv items : Array[(@moonmath.Aabb2, T)]
+struct Bvh2[T] {
+  nodes : Array[Bvh2Node]
+  items : Array[(@moonmath.Aabb2, T)]
 }
 
 ///|
@@ -323,9 +323,9 @@ priv struct Bvh3Node {
 ///|
 /// A 3D bounding volume hierarchy over axis-aligned boxes (`Aabb3`), supporting
 /// box overlap, point containment, sorted ray picking, and nearest-box lookup.
-pub struct Bvh3[T] {
-  priv nodes : Array[Bvh3Node]
-  priv items : Array[(@moonmath.Aabb3, T)]
+struct Bvh3[T] {
+  nodes : Array[Bvh3Node]
+  items : Array[(@moonmath.Aabb3, T)]
 }
 
 ///|

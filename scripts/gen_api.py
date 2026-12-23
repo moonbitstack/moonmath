@@ -180,9 +180,9 @@ def parse_interface(path):
         line = raw.strip()
         if not line or line.startswith("//"):
             continue
-        match = re.match(r"pub\s*(?:\(all\)\s*)?(suberror|enum|struct) (\w+)", line)
+        match = re.match(r"(?:pub\s*(?:\(all\)\s*)?)?(suberror|enum|struct|type) (\w+)", line)
         if match:
-            kind = {"suberror": "error", "enum": "enum", "struct": "struct"}[
+            kind = {"suberror": "error", "enum": "enum", "struct": "struct", "type": "struct"}[
                 match.group(1)
             ]
             current = {
@@ -294,9 +294,9 @@ def parse_docs(directory):
                 block = []
                 continue
             match = re.match(
-                r"pub\s*(?:\(all\)\s*)?(?:suberror|enum|struct|fn|let)"
+                r"^(?:pub\s*(?:\(all\)\s*)?(?:suberror|enum|struct|fn|let)|struct)"
                 r"(?:\[[^\]]*\])?\s+(\w+(?:::\w+)?)",
-                line,
+                raw,
             )
             if match:
                 key = match.group(1)
@@ -824,10 +824,10 @@ def interface_names(directory):
     names = set()
     for line in read(os.path.join(ROOT, directory, "pkg.generated.mbti")).splitlines():
         line = line.strip()
-        if not line.startswith("pub"):
+        if not (line.startswith("pub") or line.startswith("type ") or line.startswith("struct ")):
             continue
         match = re.match(
-            r"pub(?:\(all\)|\(open\))? (?:fn|let|struct|enum|suberror|type)"
+            r"(?:pub(?:\(all\)|\(open\))? )?(?:fn|let|struct|enum|suberror|type)"
             r"\s*(?:\[[^\]]*\])?\s*([\w:]+)",
             line,
         )

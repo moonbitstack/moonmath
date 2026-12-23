@@ -23,10 +23,10 @@ priv struct Cell3 {
 
 ///|
 /// A uniform 2D spatial hash grid for dynamic broad-phase overlap queries.
-pub struct SpatialHash2[T] {
-  priv inv_cell : Float
-  priv items : Array[(@moonmath.Aabb2, T)]
-  priv cells : Map[Cell2, Array[Int32]]
+struct SpatialHash2[T] {
+  inv_cell : Float
+  items : Array[(@moonmath.Aabb2, T)]
+  cells : Map[Cell2, Array[Int32]]
 }
 
 ///|
@@ -155,10 +155,10 @@ pub fn[T] SpatialHash2::pairs(self : SpatialHash2[T]) -> Array[(T, T)] {
 
 ///|
 /// A uniform 3D spatial hash grid for dynamic broad-phase overlap queries.
-pub struct SpatialHash3[T] {
-  priv inv_cell : Float
-  priv items : Array[(@moonmath.Aabb3, T)]
-  priv cells : Map[Cell3, Array[Int32]]
+struct SpatialHash3[T] {
+  inv_cell : Float
+  items : Array[(@moonmath.Aabb3, T)]
+  cells : Map[Cell3, Array[Int32]]
 }
 
 ///|
