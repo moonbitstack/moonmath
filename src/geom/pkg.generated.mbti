@@ -2,6 +2,7 @@
 package "moonbitstack/moonmath/geom"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonmath/f64",
 }
 
@@ -24,11 +25,15 @@ pub fn half_plane_intersection(ArrayView[HalfPlane]) -> Array[@f64.Vec2]
 
 pub fn incircle(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> Double
 
+pub fn incircle_exact(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> Double
+
 pub fn min_bounding_rect(ArrayView[@f64.Vec2]) -> BoundingRect?
 
 pub fn min_enclosing_circle(ArrayView[@f64.Vec2]) -> Circle?
 
 pub fn orient(@f64.Vec2, @f64.Vec2, @f64.Vec2) -> Double
+
+pub fn orient2d_exact(@f64.Vec2, @f64.Vec2, @f64.Vec2) -> Double
 
 pub fn point_in_convex(ArrayView[@f64.Vec2], @f64.Vec2) -> Bool
 
@@ -56,10 +61,38 @@ pub(all) struct BoundingRect {
   area : Double
 }
 
+#derive(Eq, @debug.Debug)
+pub struct CatmullRom2 {
+  p0 : @f64.Vec2
+  p1 : @f64.Vec2
+  p2 : @f64.Vec2
+  p3 : @f64.Vec2
+}
+pub fn CatmullRom2::eval(Self, Double) -> @f64.Vec2
+pub fn CatmullRom2::new(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> Self
+pub fn CatmullRom2::to_cubic(Self) -> CubicBez2
+
 pub(all) struct Circle {
   center : @f64.Vec2
   radius : Double
 }
+
+#derive(Eq, @debug.Debug)
+pub struct CubicBez2 {
+  p0 : @f64.Vec2
+  p1 : @f64.Vec2
+  p2 : @f64.Vec2
+  p3 : @f64.Vec2
+}
+pub fn CubicBez2::arclen(Self, subdivisions? : Int32) -> Double
+pub fn CubicBez2::arclen_to(Self, Double, subdivisions? : Int32) -> Double
+pub fn CubicBez2::deriv(Self, Double) -> @f64.Vec2
+pub fn CubicBez2::eval(Self, Double) -> @f64.Vec2
+pub fn CubicBez2::flatten(Self, tol? : Double) -> Array[@f64.Vec2]
+pub fn CubicBez2::inv_arclen(Self, Double, eps? : Double) -> Double
+pub fn CubicBez2::new(@f64.Vec2, @f64.Vec2, @f64.Vec2, @f64.Vec2) -> Self
+pub fn CubicBez2::subdivide(Self, Double) -> (Self, Self)
+pub fn CubicBez2::tight_aabb(Self) -> @f64.Aabb2
 
 pub(all) struct Delaunay {
   points : Array[@f64.Vec2]
@@ -67,11 +100,38 @@ pub(all) struct Delaunay {
   edges : Array[(Int32, Int32)]
 }
 
+#derive(Eq, @debug.Debug)
+pub struct EllipticArc2 {
+  center : @f64.Vec2
+  radii : @f64.Vec2
+  start_angle : Double
+  sweep_angle : Double
+  rotation : Double
+}
+pub fn EllipticArc2::arclen(Self, subdivisions? : Int32) -> Double
+pub fn EllipticArc2::deriv(Self, Double) -> @f64.Vec2
+pub fn EllipticArc2::eval(Self, Double) -> @f64.Vec2
+pub fn EllipticArc2::flatten(Self, steps? : Int32) -> Array[@f64.Vec2]
+pub fn EllipticArc2::new(@f64.Vec2, @f64.Vec2, Double, Double, rotation? : Double) -> Self
+
 pub(all) struct HalfPlane {
   origin : @f64.Vec2
   dir : @f64.Vec2
 }
 pub fn HalfPlane::from_points(@f64.Vec2, @f64.Vec2) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct QuadBez2 {
+  p0 : @f64.Vec2
+  p1 : @f64.Vec2
+  p2 : @f64.Vec2
+}
+pub fn QuadBez2::arclen(Self, subdivisions? : Int32) -> Double
+pub fn QuadBez2::deriv(Self, Double) -> @f64.Vec2
+pub fn QuadBez2::eval(Self, Double) -> @f64.Vec2
+pub fn QuadBez2::flatten(Self, tol? : Double) -> Array[@f64.Vec2]
+pub fn QuadBez2::new(@f64.Vec2, @f64.Vec2, @f64.Vec2) -> Self
+pub fn QuadBez2::subdivide(Self, Double) -> (Self, Self)
 
 pub(all) struct Triangle {
   a : Int32

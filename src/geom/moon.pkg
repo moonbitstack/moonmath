@@ -1,6 +1,7 @@
 import {
   "moonbitstack/moonmath/f64",
   "moonbitlang/core/cmp",
+  "moonbitlang/core/debug",
   "moonbitlang/core/double",
   "moonbitlang/core/math",
 }

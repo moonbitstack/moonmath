@@ -140,3 +140,108 @@ pub fn Se3::slerp(self : Se3, other : Se3, t : Double) -> Se3 {
   let (vx, vy, vz, wx, wy, wz) = self.inverse().compose(other).log()
   self.compose(Se3::exp(vx * t, vy * t, vz * t, wx * t, wy * t, wz * t))
 }
+
+///|
+/// 4x4 Lie algebra matrix `hat(vx, vy, vz, wx, wy, wz)` (row-major).
+pub fn Se3::hat(
+  vx : Double,
+  vy : Double,
+  vz : Double,
+  wx : Double,
+  wy : Double,
+  wz : Double,
+) -> Array[Double] {
+  [0.0, -wz, wy, vx, wz, 0.0, -wx, vy, -wy, wx, 0.0, vz, 0.0, 0.0, 0.0, 0.0]
+}
+
+///|
+/// Inverse `vee` operator extracting `(vx, vy, vz, wx, wy, wz)` from a 4x4 `se(3)` matrix.
+pub fn Se3::vee(
+  m : Array[Double],
+) -> (Double, Double, Double, Double, Double, Double) {
+  (
+    m[3],
+    m[7],
+    m[11],
+    0.5 * (m[9] - m[6]),
+    0.5 * (m[2] - m[8]),
+    0.5 * (m[4] - m[1]),
+  )
+}
+
+///|
+/// Right Jacobian `J_r(omega) = J_l(-omega)` of `SO(3)` (row-major 3x3).
+pub fn So3::right_jac(wx : Double, wy : Double, wz : Double) -> Array[Double] {
+  So3::left_jac(-wx, -wy, -wz)
+}
+
+///|
+/// Left Jacobian `J_l(xi)` of `SE(3)` (row-major 6x6) using Barfoot's closed-form `Q` block.
+pub fn Se3::left_jac(
+  vx : Double,
+  vy : Double,
+  vz : Double,
+  wx : Double,
+  wy : Double,
+  wz : Double,
+) -> Array[Double] {
+  let jl_r = So3::left_jac(wx, wy, wz)
+  let theta2 = wx * wx + wy * wy + wz * wz
+  let theta = theta2.sqrt()
+  let rx = So3::hat(vx, vy, vz)
+  let wxm = So3::hat(wx, wy, wz)
+  let t1 = 0.5
+  let (t2, t3, t4) = if theta < 1.0e-5 {
+    (
+      1.0 / 6.0 - theta2 / 120.0,
+      -1.0 / 24.0 + theta2 / 720.0,
+      1.0 / 120.0 - theta2 / 5040.0,
+    )
+  } else {
+    let t3p = theta2 * theta
+    let t4p = theta2 * theta2
+    let t5p = t4p * theta
+    let s = @math.sin(theta)
+    let c = @math.cos(theta)
+    (
+      (theta - s) / t3p,
+      (theta2 + 2.0 * c - 2.0) / (2.0 * t4p),
+      (2.0 * theta - 3.0 * s + theta * c) / (2.0 * t5p),
+    )
+  }
+  let rw = mat3_mul(rx, wxm)
+  let wr = mat3_mul(wxm, rx)
+  let wrw = mat3_mul(wr, wxm)
+  let wwr = mat3_mul(wxm, wr)
+  let rww = mat3_mul(rw, wxm)
+  let wwrw = mat3_mul(wxm, wrw)
+  let q = Array::make(9, 0.0)
+  for i in 0..<9 {
+    q[i] = t1 * rx[i] +
+      t2 * (wr[i] + rw[i] + wrw[i]) +
+      t3 * (wwr[i] + rww[i] - 3.0 * wrw[i]) +
+      t4 * (wwrw[i] + mat3_mul(wrw, wxm)[i])
+  }
+  let out = Array::make(36, 0.0)
+  for i in 0..<3 {
+    for j in 0..<3 {
+      out[i * 6 + j] = jl_r[i * 3 + j]
+      out[i * 6 + (j + 3)] = q[i * 3 + j]
+      out[(i + 3) * 6 + (j + 3)] = jl_r[i * 3 + j]
+    }
+  }
+  out
+}
+
+///|
+/// Right Jacobian `J_r(xi) = J_l(-xi)` of `SE(3)` (row-major 6x6).
+pub fn Se3::right_jac(
+  vx : Double,
+  vy : Double,
+  vz : Double,
+  wx : Double,
+  wy : Double,
+  wz : Double,
+) -> Array[Double] {
+  Se3::left_jac(-vx, -vy, -vz, -wx, -wy, -wz)
+}

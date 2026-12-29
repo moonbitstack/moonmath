@@ -421,6 +421,8 @@ pub fn Mat4::perspective(Double, Double, Double, Double) -> Self
 pub fn Mat4::perspective_gl(Double, Double, Double, Double) -> Self
 pub fn Mat4::perspective_infinite(Double, Double, Double) -> Self
 pub fn Mat4::perspective_infinite_gl(Double, Double, Double) -> Self
+pub fn Mat4::perspective_infinite_reverse_z(Double, Double, Double) -> Self
+pub fn Mat4::perspective_reverse_z(Double, Double, Double, Double) -> Self
 pub fn Mat4::row(Self, Int32) -> Vec4
 pub fn Mat4::sub(Self, Self) -> Self
 pub fn Mat4::to_array(Self) -> FixedArray[Double]
@@ -494,6 +496,7 @@ pub fn Quat::output(Self, &Logger) -> Unit
 pub fn Quat::random(Double, Double, Double) -> Self
 pub fn Quat::rotate(Self, Vec3) -> Vec3
 pub fn Quat::slerp(Self, Self, Double) -> Self
+pub fn Quat::squad(Self, Self, Self, Self, Double) -> Self
 pub fn Quat::to_array(Self) -> FixedArray[Double]
 pub fn Quat::to_axis_angle(Self) -> (Vec3, Double)
 pub fn Quat::to_euler(Self, EulerOrder) -> Vec3

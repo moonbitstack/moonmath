@@ -20,11 +20,16 @@ pub fn Se2::act(Self, Double, Double) -> (Double, Double)
 pub fn Se2::adjoint(Self) -> Array[Double]
 pub fn Se2::compose(Self, Self) -> Self
 pub fn Se2::exp(Double, Double, Double) -> Self
+pub fn Se2::hat(Double, Double, Double) -> Array[Double]
 pub fn Se2::identity() -> Self
 pub fn Se2::inverse(Self) -> Self
+pub fn Se2::left_jac(Double, Double, Double) -> Array[Double]
 pub fn Se2::log(Self) -> (Double, Double, Double)
+pub fn Se2::right_jac(Double, Double, Double) -> Array[Double]
 pub fn Se2::rotation(Self) -> So2
 pub fn Se2::translation(Self) -> (Double, Double)
+pub fn Se2::vee(Array[Double]) -> (Double, Double, Double)
+pub impl Manifold for Se2
 
 #derive(Eq, @debug.Debug)
 pub struct Se3 {
@@ -37,13 +42,67 @@ pub fn Se3::act(Self, Double, Double, Double) -> (Double, Double, Double)
 pub fn Se3::adjoint(Self) -> Array[Double]
 pub fn Se3::compose(Self, Self) -> Self
 pub fn Se3::exp(Double, Double, Double, Double, Double, Double) -> Self
+pub fn Se3::hat(Double, Double, Double, Double, Double, Double) -> Array[Double]
 pub fn Se3::identity() -> Self
 pub fn Se3::inverse(Self) -> Self
+pub fn Se3::left_jac(Double, Double, Double, Double, Double, Double) -> Array[Double]
 pub fn Se3::log(Self) -> (Double, Double, Double, Double, Double, Double)
 pub fn Se3::new(So3, Double, Double, Double) -> Self
+pub fn Se3::right_jac(Double, Double, Double, Double, Double, Double) -> Array[Double]
 pub fn Se3::rotation(Self) -> So3
 pub fn Se3::slerp(Self, Self, Double) -> Self
 pub fn Se3::translation(Self) -> (Double, Double, Double)
+pub fn Se3::vee(Array[Double]) -> (Double, Double, Double, Double, Double, Double)
+pub impl Manifold for Se3
+
+#derive(Eq, @debug.Debug)
+pub struct Sim2 {
+  scale : Double
+  rot : So2
+  tx : Double
+  ty : Double
+}
+pub fn Sim2::act(Self, Double, Double) -> (Double, Double)
+pub fn Sim2::adjoint(Self) -> Array[Double]
+pub fn Sim2::compose(Self, Self) -> Self
+pub fn Sim2::exp(Double, Double, Double, Double) -> Self
+pub fn Sim2::from_scale_se2(Double, Se2) -> Self
+pub fn Sim2::hat(Double, Double, Double, Double) -> Array[Double]
+pub fn Sim2::identity() -> Self
+pub fn Sim2::inverse(Self) -> Self
+pub fn Sim2::log(Self) -> (Double, Double, Double, Double)
+pub fn Sim2::new(Double, So2, Double, Double) -> Self
+pub fn Sim2::rotation(Self) -> So2
+pub fn Sim2::scale(Self) -> Double
+pub fn Sim2::slerp(Self, Self, Double) -> Self
+pub fn Sim2::translation(Self) -> (Double, Double)
+pub fn Sim2::vee(Array[Double]) -> (Double, Double, Double, Double)
+pub impl Manifold for Sim2
+
+#derive(Eq, @debug.Debug)
+pub struct Sim3 {
+  scale : Double
+  rot : So3
+  tx : Double
+  ty : Double
+  tz : Double
+}
+pub fn Sim3::act(Self, Double, Double, Double) -> (Double, Double, Double)
+pub fn Sim3::adjoint(Self) -> Array[Double]
+pub fn Sim3::compose(Self, Self) -> Self
+pub fn Sim3::exp(Double, Double, Double, Double, Double, Double, Double) -> Self
+pub fn Sim3::from_scale_se3(Double, Se3) -> Self
+pub fn Sim3::hat(Double, Double, Double, Double, Double, Double, Double) -> Array[Double]
+pub fn Sim3::identity() -> Self
+pub fn Sim3::inverse(Self) -> Self
+pub fn Sim3::log(Self) -> (Double, Double, Double, Double, Double, Double, Double)
+pub fn Sim3::new(Double, So3, Double, Double, Double) -> Self
+pub fn Sim3::rotation(Self) -> So3
+pub fn Sim3::scale(Self) -> Double
+pub fn Sim3::slerp(Self, Self, Double) -> Self
+pub fn Sim3::translation(Self) -> (Double, Double, Double)
+pub fn Sim3::vee(Array[Double]) -> (Double, Double, Double, Double, Double, Double, Double)
+pub impl Manifold for Sim3
 
 #derive(Eq, @debug.Debug)
 pub struct So2 {
@@ -63,6 +122,7 @@ pub fn So2::normalize(Self) -> Self
 pub fn So2::sin(Self) -> Double
 pub fn So2::slerp(Self, Self, Double) -> Self
 pub fn So2::vee(Array[Double]) -> Double
+pub impl Manifold for So2
 
 #derive(Eq, @debug.Debug)
 pub struct So3 {
@@ -82,9 +142,18 @@ pub fn So3::left_jac(Double, Double, Double) -> Array[Double]
 pub fn So3::log(Self) -> (Double, Double, Double)
 pub fn So3::matrix(Self) -> Array[Double]
 pub fn So3::normalize(Self) -> Self
+pub fn So3::right_jac(Double, Double, Double) -> Array[Double]
 pub fn So3::slerp(Self, Self, Double) -> Self
 pub fn So3::vee(Array[Double]) -> (Double, Double, Double)
+pub impl Manifold for So3
 
 // Type aliases
 
 // Traits
+pub(open) trait Manifold {
+  fn tangent_dim(Self) -> Int32
+  fn rplus(Self, FixedArray[Double]) -> Self
+  fn rminus(Self, Self) -> FixedArray[Double]
+  fn lplus(Self, FixedArray[Double]) -> Self
+  fn lminus(Self, Self) -> FixedArray[Double]
+}

@@ -167,6 +167,63 @@ pub impl Mul for Affine3
 pub impl Show for Affine3
 pub impl @debug.Debug for Affine3
 
+#derive(Eq, Hash)
+pub(all) struct BVec2 {
+  x : Bool
+  y : Bool
+}
+pub fn BVec2::all(Self) -> Bool
+pub fn BVec2::any(Self) -> Bool
+pub fn BVec2::bit_and(Self, Self) -> Self
+pub fn BVec2::bit_not(Self) -> Self
+pub fn BVec2::bit_or(Self, Self) -> Self
+pub fn BVec2::bit_xor(Self, Self) -> Self
+pub fn BVec2::bitmask(Self) -> UInt32
+pub fn BVec2::new(Bool, Bool) -> Self
+pub fn BVec2::none(Self) -> Bool
+pub fn BVec2::select(Self, Vec2, Vec2) -> Vec2
+pub fn BVec2::splat(Bool) -> Self
+pub impl Show for BVec2
+
+#derive(Eq, Hash)
+pub(all) struct BVec3 {
+  x : Bool
+  y : Bool
+  z : Bool
+}
+pub fn BVec3::all(Self) -> Bool
+pub fn BVec3::any(Self) -> Bool
+pub fn BVec3::bit_and(Self, Self) -> Self
+pub fn BVec3::bit_not(Self) -> Self
+pub fn BVec3::bit_or(Self, Self) -> Self
+pub fn BVec3::bit_xor(Self, Self) -> Self
+pub fn BVec3::bitmask(Self) -> UInt32
+pub fn BVec3::new(Bool, Bool, Bool) -> Self
+pub fn BVec3::none(Self) -> Bool
+pub fn BVec3::select(Self, Vec3, Vec3) -> Vec3
+pub fn BVec3::splat(Bool) -> Self
+pub impl Show for BVec3
+
+#derive(Eq, Hash)
+pub(all) struct BVec4 {
+  x : Bool
+  y : Bool
+  z : Bool
+  w : Bool
+}
+pub fn BVec4::all(Self) -> Bool
+pub fn BVec4::any(Self) -> Bool
+pub fn BVec4::bit_and(Self, Self) -> Self
+pub fn BVec4::bit_not(Self) -> Self
+pub fn BVec4::bit_or(Self, Self) -> Self
+pub fn BVec4::bit_xor(Self, Self) -> Self
+pub fn BVec4::bitmask(Self) -> UInt32
+pub fn BVec4::new(Bool, Bool, Bool, Bool) -> Self
+pub fn BVec4::none(Self) -> Bool
+pub fn BVec4::select(Self, Vec4, Vec4) -> Vec4
+pub fn BVec4::splat(Bool) -> Self
+pub impl Show for BVec4
+
 #derive(Eq)
 pub(all) struct DualQuat {
   real : Quat
@@ -567,6 +624,8 @@ pub fn Mat4::perspective(Float, Float, Float, Float) -> Self
 pub fn Mat4::perspective_gl(Float, Float, Float, Float) -> Self
 pub fn Mat4::perspective_infinite(Float, Float, Float) -> Self
 pub fn Mat4::perspective_infinite_gl(Float, Float, Float) -> Self
+pub fn Mat4::perspective_infinite_reverse_z(Float, Float, Float) -> Self
+pub fn Mat4::perspective_reverse_z(Float, Float, Float, Float) -> Self
 pub fn Mat4::row(Self, Int32) -> Vec4
 pub fn Mat4::sub(Self, Self) -> Self
 pub fn Mat4::to_array(Self) -> FixedArray[Float]
@@ -640,6 +699,7 @@ pub fn Quat::output(Self, &Logger) -> Unit
 pub fn Quat::random(Float, Float, Float) -> Self
 pub fn Quat::rotate(Self, Vec3) -> Vec3
 pub fn Quat::slerp(Self, Self, Float) -> Self
+pub fn Quat::squad(Self, Self, Self, Self, Float) -> Self
 pub fn Quat::to_array(Self) -> FixedArray[Float]
 pub fn Quat::to_axis_angle(Self) -> (Vec3, Float)
 pub fn Quat::to_euler(Self, EulerOrder) -> Vec3
@@ -934,6 +994,8 @@ pub fn Vec2::approx(Self, Self, eps? : Float) -> Bool
 pub fn Vec2::ceil(Self) -> Self
 pub fn Vec2::clamp(Self, Self, Self) -> Self
 pub fn Vec2::clamp_length(Self, Float, Float) -> Self
+pub fn Vec2::cmpeq(Self, Self) -> BVec2
+pub fn Vec2::cmplt(Self, Self) -> BVec2
 pub fn Vec2::cross(Self, Self) -> Float
 pub fn Vec2::distance(Self, Self) -> Float
 pub fn Vec2::distance_squared(Self, Self) -> Float
@@ -968,6 +1030,7 @@ pub fn Vec2::refract(Self, Self, Float) -> Self?
 pub fn Vec2::reject(Self, Self) -> Self
 pub fn Vec2::round(Self) -> Self
 pub fn Vec2::scale(Self, Float) -> Self
+pub fn Vec2::select(BVec2, Self, Self) -> Self
 pub fn Vec2::splat(Float) -> Self
 pub fn Vec2::sub(Self, Self) -> Self
 pub fn Vec2::to_array(Self) -> FixedArray[Float]
@@ -1005,6 +1068,8 @@ pub fn Vec3::approx(Self, Self, eps? : Float) -> Bool
 pub fn Vec3::ceil(Self) -> Self
 pub fn Vec3::clamp(Self, Self, Self) -> Self
 pub fn Vec3::clamp_length(Self, Float, Float) -> Self
+pub fn Vec3::cmpeq(Self, Self) -> BVec3
+pub fn Vec3::cmplt(Self, Self) -> BVec3
 pub fn Vec3::cross(Self, Self) -> Self
 pub fn Vec3::distance(Self, Self) -> Float
 pub fn Vec3::distance_squared(Self, Self) -> Float
@@ -1044,6 +1109,7 @@ pub fn Vec3::rotate_y(Self, Float) -> Self
 pub fn Vec3::rotate_z(Self, Float) -> Self
 pub fn Vec3::round(Self) -> Self
 pub fn Vec3::scale(Self, Float) -> Self
+pub fn Vec3::select(BVec3, Self, Self) -> Self
 pub fn Vec3::slerp(Self, Self, Float) -> Self
 pub fn Vec3::splat(Float) -> Self
 pub fn Vec3::sub(Self, Self) -> Self
@@ -1088,6 +1154,8 @@ pub fn Vec4::approx(Self, Self, eps? : Float) -> Bool
 pub fn Vec4::ceil(Self) -> Self
 pub fn Vec4::clamp(Self, Self, Self) -> Self
 pub fn Vec4::clamp_length(Self, Float, Float) -> Self
+pub fn Vec4::cmpeq(Self, Self) -> BVec4
+pub fn Vec4::cmplt(Self, Self) -> BVec4
 pub fn Vec4::distance(Self, Self) -> Float
 pub fn Vec4::distance_squared(Self, Self) -> Float
 pub fn Vec4::div(Self, Self) -> Self
@@ -1115,6 +1183,7 @@ pub fn Vec4::one() -> Self
 pub fn Vec4::output(Self, &Logger) -> Unit
 pub fn Vec4::round(Self) -> Self
 pub fn Vec4::scale(Self, Float) -> Self
+pub fn Vec4::select(BVec4, Self, Self) -> Self
 pub fn Vec4::splat(Float) -> Self
 pub fn Vec4::sub(Self, Self) -> Self
 pub fn Vec4::to_array(Self) -> FixedArray[Float]

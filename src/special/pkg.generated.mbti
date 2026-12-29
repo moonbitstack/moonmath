@@ -2,15 +2,43 @@
 package "moonbitstack/moonmath/special"
 
 // Values
+pub fn airy(Double) -> (Double, Double, Double, Double)
+
 pub fn bessel_i(Double, Double) -> Double
+
+pub fn bessel_i0(Double) -> Double
+
+pub fn bessel_i0e(Double) -> Double
+
+pub fn bessel_i1(Double) -> Double
+
+pub fn bessel_i1e(Double) -> Double
 
 pub fn bessel_j(Double, Double) -> Double
 
+pub fn bessel_j0(Double) -> Double
+
+pub fn bessel_j1(Double) -> Double
+
+pub fn bessel_jn(Int32, Double) -> Double
+
 pub fn bessel_k(Double, Double) -> Double
+
+pub fn bessel_k0(Double) -> Double
+
+pub fn bessel_k1(Double) -> Double
 
 pub fn bessel_y(Double, Double) -> Double
 
+pub fn bessel_y0(Double) -> Double
+
+pub fn bessel_y1(Double) -> Double
+
+pub fn bessel_yn(Int32, Double) -> Double
+
 pub fn beta(Double, Double) -> Double
+
+pub fn cosint(Double) -> Double
 
 pub fn digamma(Double) -> Double
 
@@ -46,6 +74,8 @@ pub fn erfi(Double) -> Double
 
 pub fn erfinv(Double) -> Double
 
+pub fn fresnel(Double) -> (Double, Double)
+
 pub fn gamma(Double) -> Double
 
 pub fn gammainc(Double, Double) -> Double
@@ -65,6 +95,10 @@ pub fn lbeta(Double, Double) -> Double
 pub fn lgamma(Double) -> Double
 
 pub fn polygamma(Int32, Double) -> Double
+
+pub fn sinint(Double) -> Double
+
+pub fn sph_bessel_j(Int32, Double) -> Double
 
 pub fn zeta(Double) -> Double
 

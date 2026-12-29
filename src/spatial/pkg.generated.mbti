@@ -30,6 +30,68 @@ pub fn[T] Bvh3::query_aabb(Self[T], @moonmath.Aabb3) -> Array[T]
 pub fn[T] Bvh3::query_point(Self[T], @moonmath.Vec3) -> Array[T]
 pub fn[T] Bvh3::query_ray(Self[T], @moonmath.Ray3, max_t? : Float) -> Array[(Float, T)]
 
+pub struct DynBvh2[T] {
+  margin : Float
+  entries : Array[DynEntry2[T]]
+  free_list : Array[Int32]
+  mut alive_count : Int32
+}
+pub fn[T] DynBvh2::insert(Self[T], T, @moonmath.Aabb2) -> Int32
+pub fn[T] DynBvh2::len(Self[T]) -> Int32
+pub fn[T] DynBvh2::new(margin? : Float) -> Self[T]
+pub fn[T] DynBvh2::query_aabb(Self[T], @moonmath.Aabb2) -> Array[T]
+pub fn[T] DynBvh2::query_ids(Self[T], @moonmath.Aabb2) -> Array[Int32]
+pub fn[T] DynBvh2::remove(Self[T], Int32) -> Bool
+pub fn[T] DynBvh2::update(Self[T], Int32, @moonmath.Aabb2) -> Bool
+pub impl[T] SpatialIndex2 for DynBvh2[T]
+
+type DynEntry2[T]
+
+pub struct Octree[T] {
+  max_depth : Int32
+  leaf_cap : Int32
+  nodes : Array[OtNode3[T]]
+  mut count : Int32
+}
+pub fn[T] Octree::clear(Self[T]) -> Unit
+pub fn[T] Octree::insert(Self[T], T, @moonmath.Aabb3) -> Int32
+pub fn[T] Octree::len(Self[T]) -> Int32
+pub fn[T] Octree::new(@moonmath.Aabb3, max_depth? : Int32, leaf_cap? : Int32) -> Self[T]
+pub fn[T] Octree::query_aabb(Self[T], @moonmath.Aabb3) -> Array[T]
+pub impl[T] SpatialIndex3 for Octree[T]
+
+type OtNode3[T]
+
+type QtNode2[T]
+
+pub struct Quadtree[T] {
+  max_depth : Int32
+  leaf_cap : Int32
+  nodes : Array[QtNode2[T]]
+  mut count : Int32
+}
+pub fn[T] Quadtree::clear(Self[T]) -> Unit
+pub fn[T] Quadtree::insert(Self[T], T, @moonmath.Aabb2) -> Int32
+pub fn[T] Quadtree::len(Self[T]) -> Int32
+pub fn[T] Quadtree::new(@moonmath.Aabb2, max_depth? : Int32, leaf_cap? : Int32) -> Self[T]
+pub fn[T] Quadtree::query_aabb(Self[T], @moonmath.Aabb2) -> Array[T]
+pub impl[T] SpatialIndex2 for Quadtree[T]
+
+pub struct RTree2[T] {
+  max_entries : Int32
+  nodes : Array[RtNode2[T]]
+  mut root : Int32
+  mut count : Int32
+}
+pub fn[T] RTree2::insert(Self[T], T, @moonmath.Aabb2) -> Int32
+pub fn[T] RTree2::len(Self[T]) -> Int32
+pub fn[T] RTree2::new(max_entries? : Int32) -> Self[T]
+pub fn[T] RTree2::query_aabb(Self[T], @moonmath.Aabb2) -> Array[T]
+pub fn[T] RTree2::query_point(Self[T], @moonmath.Vec2) -> Array[T]
+pub impl[T] SpatialIndex2 for RTree2[T]
+
+type RtNode2[T]
+
 type SpatialHash2[T]
 pub fn[T] SpatialHash2::clear(Self[T]) -> Unit
 pub fn[T] SpatialHash2::insert(Self[T], @moonmath.Aabb2, T) -> Unit
@@ -51,3 +113,12 @@ pub fn[T] SpatialHash3::query_point(Self[T], @moonmath.Vec3) -> Array[T]
 // Type aliases
 
 // Traits
+pub(open) trait SpatialIndex2 {
+  fn item_count(Self) -> Int32
+  fn query_box2(Self, @moonmath.Aabb2) -> Array[Int32]
+}
+
+pub(open) trait SpatialIndex3 {
+  fn item_count(Self) -> Int32
+  fn query_box3(Self, @moonmath.Aabb3) -> Array[Int32]
+}

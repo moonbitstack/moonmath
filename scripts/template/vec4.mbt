@@ -233,39 +233,6 @@ pub fn Vec4::max_element(self : Vec4) -> {{S}} {
 }
 
 ///|
-/// The vector shortened to at most `high` and lengthened to at least `low`.
-///
-/// The direction is kept, and a vector with no direction is left as it is: there
-/// is no length to bring into range. The two bounds may be given in either
-/// order.
-pub fn Vec4::clamp_length(self : Vec4, low : {{S}}, high : {{S}}) -> Vec4 {
-  let lower = low.min(high)
-  let upper = low.max(high)
-  let length = self.length()
-  if length == 0.0 {
-    self
-  } else {
-    self.scale(length.clamp(min=lower, max=upper) / length)
-  }
-}
-
-///|
-/// The vector moved towards `target` by at most `max_delta`, without passing it.
-///
-/// A step of a solver on four unknowns: the distance covered is `max_delta`
-/// however far away the target is, and the target itself once it is nearer than
-/// that.
-pub fn Vec4::move_towards(self : Vec4, target : Vec4, max_delta : {{S}}) -> Vec4 {
-  let delta = target - self
-  let length = delta.length()
-  if length <= max_delta || length == 0.0 {
-    target
-  } else {
-    self + delta.scale(max_delta / length)
-  }
-}
-
-///|
 /// The vector with every component replaced by its absolute value.
 pub fn Vec4::abs(self : Vec4) -> Vec4 {
   { x: self.x.abs(), y: self.y.abs(), z: self.z.abs(), w: self.w.abs() }
@@ -299,53 +266,6 @@ pub fn Vec4::fract(self : Vec4) -> Vec4 {
     z: self.z - self.z.floor(),
     w: self.w - self.w.floor(),
   }
-}
-
-///|
-/// The first two components.
-pub fn Vec4::xy(self : Vec4) -> Vec2 {
-  { x: self.x, y: self.y }
-}
-
-///|
-/// The first three components: the position a homogeneous point names, before
-/// the division by `w`.
-pub fn Vec4::xyz(self : Vec4) -> Vec3 {
-  { x: self.x, y: self.y, z: self.z }
-}
-
-///|
-/// All four components backwards: `(w, z, y, x)`.
-pub fn Vec4::wzyx(self : Vec4) -> Vec4 {
-  { x: self.w, y: self.z, z: self.y, w: self.x }
-}
-
-///|
-/// The components in order, `[x, y, z, w]`, for handing to a buffer.
-pub fn Vec4::to_array(self : Vec4) -> FixedArray[{{S}}] {
-  [self.x, self.y, self.z, self.w]
-}
-
-///|
-/// Whether every component is finite.
-pub fn Vec4::is_finite(self : Vec4) -> Bool {
-  !(self.x.is_nan() ||
-    self.x.is_inf() ||
-    self.y.is_nan() ||
-    self.y.is_inf() ||
-    self.z.is_nan() ||
-    self.z.is_inf() ||
-    self.w.is_nan() ||
-    self.w.is_inf())
-}
-
-///|
-/// Whether the two vectors agree to within `eps` component by component.
-pub fn Vec4::approx(self : Vec4, other : Vec4, eps? : {{S}}) -> Bool {
-  approx(self.x, other.x, eps?) &&
-  approx(self.y, other.y, eps?) &&
-  approx(self.z, other.z, eps?) &&
-  approx(self.w, other.w, eps?)
 }
 
 ///|
