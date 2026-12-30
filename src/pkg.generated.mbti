@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn aabb3_transform_batch(Mat4, FixedArray[Aabb3], FixedArray[Aabb3]) -> Unit
+
 pub fn approx(Float, Float, eps? : Float) -> Bool
 
 pub fn approx_angle(Float, Float, eps? : Float) -> Bool
@@ -20,11 +22,17 @@ pub fn inverse_lerp(Float, Float, Float) -> Float
 
 pub fn lerp(Float, Float, Float) -> Float
 
+pub fn matmul4_batch(FixedArray[Mat4], FixedArray[Mat4], FixedArray[Mat4]) -> Unit
+
 pub let pi : Float
 
 pub let quarter_pi : Float
 
 pub fn remap(Float, Float, Float, Float, Float) -> Float
+
+pub fn skin_dqs_batch(FixedArray[Vec3], FixedArray[UVec4], FixedArray[Vec4], FixedArray[DualQuat], FixedArray[Vec3]) -> Unit
+
+pub fn skin_lbs_batch(FixedArray[Vec3], FixedArray[UVec4], FixedArray[Vec4], FixedArray[Mat4], FixedArray[Vec3]) -> Unit
 
 pub fn smoothstep(Float, Float, Float) -> Float
 
@@ -33,6 +41,10 @@ pub let tau : Float
 pub fn to_degrees(Float) -> Float
 
 pub fn to_radians(Float) -> Float
+
+pub fn transform_points3_batch(Mat4, FixedArray[Vec3], FixedArray[Vec3]) -> Unit
+
+pub fn transform_vectors3_batch(Mat4, FixedArray[Vec3], FixedArray[Vec3]) -> Unit
 
 pub fn wrap(Float, Float) -> Float
 
